@@ -4,3 +4,6 @@ backend/*/data
 *.log
 logs
 .sisacard.env
+
+# skills de terceros (se restauran con: npx skills install)
+.claude/skills/
