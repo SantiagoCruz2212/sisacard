@@ -199,3 +199,54 @@ export function playDiceRoll() {
   }
   tap(c, now + 1.05, 0.9, 900);
 }
+
+/** Motor de un vehículo mientras se mueve: aspas del helicóptero o moto acelerando. */
+export function playEngine(vehicle: 'apache' | 'motorcycle', seconds: number) {
+  const c = audio();
+  if (!c) return;
+  if (c.state === 'suspended') void c.resume();
+  const t = c.currentTime;
+  const end = t + seconds;
+  const heli = vehicle === 'apache';
+
+  const out = c.createGain();
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(heli ? 0.5 : 0.16, t + 0.06);
+  out.gain.setValueAtTime(heli ? 0.5 : 0.16, Math.max(t + 0.06, end - 0.15));
+  out.gain.exponentialRampToValueAtTime(0.0001, end);
+  out.connect(c.destination);
+
+  // Pulsos de volumen: el "chop-chop" de las aspas o el petardeo del escape.
+  const pulse = c.createGain();
+  pulse.gain.value = 0.55;
+  const lfo = c.createOscillator();
+  lfo.type = heli ? 'sawtooth' : 'square';
+  lfo.frequency.value = heli ? 12 : 28;
+  const depth = c.createGain();
+  depth.gain.value = heli ? -0.45 : 0.3;
+  lfo.connect(depth).connect(pulse.gain);
+
+  const filter = c.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.frequency.value = heli ? 420 : 900;
+  filter.connect(pulse).connect(out);
+
+  let source: AudioScheduledSourceNode;
+  if (heli) {
+    const noise = c.createBufferSource();
+    noise.buffer = noiseBuffer(c, seconds, 0);
+    source = noise;
+  } else {
+    const osc = c.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(65, t);
+    osc.frequency.exponentialRampToValueAtTime(130, t + seconds * 0.7);
+    osc.frequency.exponentialRampToValueAtTime(90, end);
+    source = osc;
+  }
+  source.connect(filter);
+  for (const node of [source, lfo]) {
+    node.start(t);
+    node.stop(end);
+  }
+}

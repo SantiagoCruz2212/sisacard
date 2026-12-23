@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DirectionalLight, Group, HemisphereLight, Mesh, OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import { buildOffice } from '@/features/amongus/three/office-scene';
+import { playEngine } from '@/shared/lib/sound-effects';
+import { useSoundStore } from '@/shared/lib/sound-store';
 import { buildCharacter } from '@/shared/three/model';
 import { add, group, material, shapes } from '@/shared/three/parts';
 import { poseModel } from '@/shared/three/renderer';
@@ -97,6 +99,7 @@ export default function Office3D({ view, meId, avatarOf }: Office3DProps) {
     };
 
     let drawnBodies = '';
+    let engineAt = 0; // cuándo toca el siguiente tramo de motor
     let frame = 0;
     let last = performance.now();
     const loop = (now: number) => {
@@ -127,6 +130,11 @@ export default function Office3D({ view, meId, avatarOf }: Office3DProps) {
         const target = moving ? Math.atan2(dx, dz) : actor.yaw;
         actor.yaw += Math.atan2(Math.sin(target - actor.yaw), Math.cos(target - actor.yaw)) * Math.min(1, dt * 12);
         if (moving) actor.step += dt * 11;
+        // Solo suena el tuyo: oír los ajenos delataría dónde están.
+        if (moving && p.id === mine && avatar.sex === 'nonbinary' && t >= engineAt && !useSoundStore.getState().muted) {
+          playEngine(avatar.vehicle, 0.5);
+          engineAt = t + 0.4;
+        }
         poseModel(actor.model, actor.avatar, { yaw: actor.yaw, walk: moving ? actor.step : null, time: t, framing: 'full' });
         const bob = actor.model.position.y;
         actor.model.position.set(actor.x, bob * SCALE + (p.alive ? 0 : 1.5 + Math.sin(t * 2) * 0.5), actor.z);

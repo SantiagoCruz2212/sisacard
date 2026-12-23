@@ -8,6 +8,8 @@ import { useDeathEffects } from '@/features/room/hooks/use-death-effects';
 import { useSeatTransitions } from '@/features/room/hooks/use-seat-transitions';
 import type { RoomState } from '@/shared/models/realtime';
 import { http } from '@/shared/lib/http';
+import { playEngine } from '@/shared/lib/sound-effects';
+import { useSoundStore } from '@/shared/lib/sound-store';
 import type { LootItem } from '@/shared/models/loot';
 import { SkinArt } from '@/shared/ui/skin-art';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
@@ -62,6 +64,12 @@ function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, f
     const timer = setTimeout(() => setWalking(motion === 'leave'), motion === 'enter' ? 850 : 500);
     return () => clearTimeout(timer);
   }, [motion]);
+  // El helicóptero y la moto suenan mientras entran o salen.
+  const muted = useSoundStore((s) => s.muted);
+  const vehicle = player.avatar.sex === 'nonbinary' ? player.avatar.vehicle : null;
+  useEffect(() => {
+    if (walking && vehicle && !muted) playEngine(vehicle, 0.9);
+  }, [walking, vehicle, muted]);
   const seated = !motion ? true : motion === 'enter' && !walking;
 
   return (
