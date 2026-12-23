@@ -429,6 +429,7 @@ export const en: typeof es = {
     },
   },
   amongus: {
+    map: 'Office map',
     rooms: { cafeteria: 'Cafeteria', office: 'Office', servers: 'Servers', storage: 'Storage', meeting: 'Meeting room', kitchen: 'Kitchen' },
     roleCrew: 'You are crew: finish your tasks and find the impostor.',
     roleImpostor: 'You are the IMPOSTOR: eliminate crew without being seen.{{mates}}',

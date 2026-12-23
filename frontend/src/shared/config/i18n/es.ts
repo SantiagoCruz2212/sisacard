@@ -427,6 +427,7 @@ export const es = {
     },
   },
   amongus: {
+    map: 'Mapa de la oficina',
     rooms: { cafeteria: 'Cafetería', office: 'Oficina', servers: 'Servidores', storage: 'Almacén', meeting: 'Sala de juntas', kitchen: 'Cocina' },
     roleCrew: 'Eres tripulante: completa tus tareas y descubre al impostor.',
     roleImpostor: 'Eres el IMPOSTOR: elimina tripulantes sin que te vean.{{mates}}',

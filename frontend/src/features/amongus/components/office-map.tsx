@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import type { Avatar } from '@/shared/models/avatar';
@@ -20,6 +20,8 @@ function Walker({ avatar, x, y, label }: { avatar: Avatar; x: number; y: number;
   return <LowPolyAvatar avatar={avatar} size={34} label={label} framing="full" motion="idle" facing={move.facing} walking={move.walking} />;
 }
 
+const Office3D = lazy(() => import('@/features/amongus/components/office-3d'));
+
 interface OfficeMapProps {
   view: AmongUsView;
   meId: string;
@@ -27,7 +29,17 @@ interface OfficeMapProps {
 }
 
 /** Plano de la oficina: salas, estaciones de tarea, cuerpos y personajes (con niebla para quien sigue vivo). */
-export function OfficeMap({ view, meId, avatarOf }: OfficeMapProps) {
+export function OfficeMap(props: OfficeMapProps) {
+  // Sin WebGL se usa el plano de siempre.
+  if (typeof WebGL2RenderingContext === 'undefined') return <FlatMap {...props} />;
+  return (
+    <Suspense fallback={<FlatMap {...props} />}>
+      <Office3D {...props} />
+    </Suspense>
+  );
+}
+
+function FlatMap({ view, meId, avatarOf }: OfficeMapProps) {
   const { t } = useTranslation();
   const { map, me } = view;
   const fog = me?.alive === true && view.phase === 'playing';

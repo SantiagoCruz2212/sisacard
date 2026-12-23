@@ -19,9 +19,9 @@ export function RoomView({ children, settings }: { children?: ReactNode; setting
   const { room, user, isHost, isSpectator, gameEnded, leave, start, rematch, pause, sendMessage } = useRoom();
   if (!room) return null;
   const Icon = GAME_ICON[room.game];
-  // El mapa del mundo necesita todo el ancho y ya muestra a los jugadores.
-  const wideMap = room.game === 'conquest' && room.status === 'playing';
-  const fullScreen = wideMap || (room.game === 'amongus' && room.status === 'playing');
+  // Los juegos con mapa usan todo el ancho y ya muestran a los jugadores.
+  const wideMap = (room.game === 'conquest' || room.game === 'amongus') && room.status === 'playing';
+  const fullScreen = wideMap;
 
   return (
     <Page className={wideMap ? 'max-w-7xl' : ''}>

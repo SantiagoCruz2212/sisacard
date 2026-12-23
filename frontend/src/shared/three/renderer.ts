@@ -44,7 +44,8 @@ function modelFor(avatar: Avatar) {
   return model;
 }
 
-function apply(model: Group, avatar: Avatar, pose: Pose) {
+/** Coloca brazos, piernas, hélices y mascota según el paso y el giro. */
+export function poseModel(model: Group, avatar: Avatar, pose: Pose) {
   const swing = pose.walk === null ? 0 : Math.sin(pose.walk) * 0.65;
   const bob = pose.walk === null ? Math.sin(pose.time * 2) * 0.012 : Math.abs(Math.cos(pose.walk)) * 0.07;
   model.rotation.y = pose.yaw;
@@ -88,7 +89,7 @@ export function drawCharacter(target: CanvasRenderingContext2D, avatar: Avatar, 
   camera.updateProjectionMatrix();
 
   const model = modelFor(avatar);
-  apply(model, avatar, pose);
+  poseModel(model, avatar, pose);
   scene.add(model);
   renderer.setViewport(0, 0, width, height);
   renderer.render(scene, camera);
