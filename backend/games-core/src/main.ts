@@ -37,6 +37,8 @@ import {
 } from './infrastructure/in-memory.js';
 import { SocketIoNotifier, registerSocketHandlers } from './infrastructure/socketio-adapter.js';
 import { SqliteAvatarDirectory } from './infrastructure/sqlite-avatar-directory.js';
+import { LootService } from './application/loot-use-cases.js';
+import { SqliteLootRepository } from './infrastructure/sqlite-loot-repository.js';
 import { SqliteWalletRepository } from './infrastructure/sqlite-wallet-repository.js';
 import { SqliteStatsRepository } from './infrastructure/sqlite-stats-repository.js';
 
@@ -101,6 +103,7 @@ const httpApp = createHttpApp({
   getShop: new GetShop(wallet),
   buyItem: new BuyItem(wallet),
   buyPass: new BuyBattlePass(wallet),
+  loot: new LootService(new SqliteLootRepository(`${dataDir.replace(/[\\/]+$/, '')}/games.db`), wallet),
   gatewaySecret,
 });
 httpServer.on('request', (req, res) => {

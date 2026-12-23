@@ -1,6 +1,7 @@
 import express, { type Request, type RequestHandler } from 'express';
 import { identityFromHeaders } from '@sisacard/contracts';
 import { DomainError } from '../domain/shared.js';
+import type { LootService } from '../application/loot-use-cases.js';
 import type { BuyBattlePass, BuyItem, GetAvatar, GetLeaderboard, GetPlayerStats, GetShop, UpdateAvatar } from '../application/use-cases.js';
 
 interface Deps {
@@ -11,10 +12,11 @@ interface Deps {
   getShop: GetShop;
   buyItem: BuyItem;
   buyPass: BuyBattlePass;
+  loot: LootService;
   gatewaySecret: string;
 }
 
-export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvatar, getShop, buyItem, buyPass, gatewaySecret }: Deps) {
+export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvatar, getShop, buyItem, buyPass, loot, gatewaySecret }: Deps) {
   const app = express();
   app.use(express.json());
 
@@ -46,6 +48,22 @@ export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvata
   app.get('/shop/me', authed((_req, userId) => getShop.execute(userId)));
   app.post('/shop/buy', authed((req, userId) => buyItem.execute(userId, req.body?.itemId)));
   app.post('/shop/pass', authed((_req, userId) => buyPass.execute(userId)));
+
+  // --- cajas, mercado e intercambios ---
+  const player = (req: Request) => identityFromHeaders(req.headers, gatewaySecret)!;
+  app.get('/loot/me', authed((req) => loot.state(player(req))));
+  app.get('/loot/equipped', authed(() => ({ equipped: loot.equipped() })));
+  app.post('/loot/buy', authed((req) => loot.buy(player(req), req.body ?? {})));
+  app.post('/loot/open', authed((req) => loot.open(player(req), req.body?.caseId)));
+  app.post('/loot/equip', authed((req) => loot.equip(player(req), req.body?.itemId ?? null)));
+  app.get('/market', authed(() => loot.market()));
+  app.post('/market/sell', authed((req) => loot.sell(player(req), req.body?.itemId, req.body?.price)));
+  app.post('/market/cancel', authed((req) => loot.cancelListing(player(req), req.body?.listingId)));
+  app.post('/market/buy', authed((req) => loot.buyListing(player(req), req.body?.listingId)));
+  app.get('/trades', authed((req) => loot.tradeBoard(player(req))));
+  app.get('/trades/inventory/:userId', authed((req) => loot.inventoryOf(String(req.params.userId))));
+  app.post('/trades', authed((req) => loot.offer(player(req), req.body ?? {})));
+  app.post('/trades/:id', authed((req) => loot.respond(player(req), String(req.params.id), req.body?.action)));
 
   return app;
 }
