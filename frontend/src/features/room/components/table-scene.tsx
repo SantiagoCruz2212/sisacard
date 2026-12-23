@@ -54,14 +54,15 @@ interface SeatViewProps {
 }
 
 function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, fresh, motion, skin }: SeatViewProps) {
-  // Mientras dura la animación de entrada o salida, el personaje camina.
-  const [walking, setWalking] = useState(Boolean(motion));
+  // Al entrar camina y luego se sienta; al salir primero se para y luego camina.
+  const [walking, setWalking] = useState(motion === 'enter');
   useEffect(() => {
-    setWalking(Boolean(motion));
-    if (motion !== 'enter') return;
-    const timer = setTimeout(() => setWalking(false), 850);
+    setWalking(motion === 'enter');
+    if (!motion) return;
+    const timer = setTimeout(() => setWalking(motion === 'leave'), motion === 'enter' ? 850 : 500);
     return () => clearTimeout(timer);
   }, [motion]);
+  const seated = !motion ? true : motion === 'enter' && !walking;
 
   return (
     <div
@@ -74,23 +75,37 @@ function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, f
       >
         {active && <span className="absolute -top-3 z-10 animate-bounce text-lg">🔔</span>}
         <div className={`relative rounded-xl p-0.5 ${active ? 'bg-primary/30 ring-2 ring-primary' : ''} ${fresh ? 'animate-[recoil_0.45s_ease-in-out]' : ''}`}>
-          {dead && <Smoke fresh={fresh} />}
           <LowPolyAvatar
             avatar={player.avatar}
-            size={size}
+            size={size * 1.2}
             label={player.username}
             motion="idle"
             walking={walking}
-            framing={walking ? 'full' : 'bust'}
+            framing="seat"
+            seated={seated}
+            empty={dead}
             facing={walking ? (motion === 'enter' ? 1 : -1) * (pos.left > 50 ? -1.5 : 1.5) : ((50 - pos.left) / 50) * 0.9}
           />
-          {skin && <SkinArt skinId={skin.skinId} wear={skin.wear} seed={skin.seed} className="absolute -right-4 bottom-1 w-10 drop-shadow" />}
+          {skin && !dead && <SkinArt skinId={skin.skinId} wear={skin.wear} seed={skin.seed} className="absolute -right-4 bottom-1 w-10 drop-shadow" />}
         </div>
         <div className="-mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-card px-2 py-0.5 text-xs">
           {player.id === hostId && <span>👑</span>}
           <span className={`${player.id === meId ? 'font-semibold text-good' : ''} ${player.connected ? '' : 'line-through'}`}>{player.username}</span>
           {label && <span className="text-primary">{label}</span>}
         </div>
+      </div>
+    </div>
+  );
+}
+
+/** Quien pierde o muere cae sobre la mesa, delante de su silla vacía. */
+function Corpse({ player, pos, size, fresh }: { player: Seat; pos: { left: number; top: number }; size: number; fresh: boolean }) {
+  const onTable = { left: pos.left + (50 - pos.left) * 0.42, top: pos.top + (50 - pos.top) * 0.5 };
+  return (
+    <div className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2" style={{ left: `${onTable.left}%`, top: `${onTable.top}%` }}>
+      <div className={`relative ${fresh ? 'corpse-fall' : ''}`} style={outward(pos)}>
+        <Smoke fresh={fresh} />
+        <LowPolyAvatar avatar={player.avatar} size={size * 1.55} label={`${player.username} 💀`} framing="corpse" facing={pos.left > 50 ? -1.35 : 1.35} />
       </div>
     </div>
   );
@@ -111,7 +126,7 @@ export function TableScene({ room, meId }: { room: RoomState; meId: string }) {
 
   return (
     <div>
-      <div className="relative mx-auto aspect-[100/58] w-full max-w-[620px]">
+      <div className="relative mx-auto mt-5 aspect-[100/58] w-full max-w-[620px]">
         <PokerTable />
 
         {room.players.map((p, i) => {
@@ -134,6 +149,10 @@ export function TableScene({ room, meId }: { room: RoomState; meId: string }) {
             />
           );
         })}
+
+        {room.players.map((p, i) =>
+          dead.has(p.id) ? <Corpse key={`corpse-${p.id}`} player={p} pos={seatPosition(i, total, meIndex)} size={avatarSize} fresh={fresh.has(p.id)} /> : null,
+        )}
 
         {/* quienes acaban de irse: salen caminando de la mesa */}
         {ghosts.map((g) => (

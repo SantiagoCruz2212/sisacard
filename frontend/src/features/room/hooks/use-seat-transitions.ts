@@ -12,7 +12,8 @@ export interface Ghost {
   meIndex: number;
 }
 
-export const SEAT_ANIMATION_MS = 900;
+/** Caminar y sentarse (o pararse y alejarse). */
+export const SEAT_ANIMATION_MS = 1450;
 
 /**
  * Detecta quién entra y quién sale de la mesa para animarlo.

@@ -93,11 +93,17 @@ input, textarea { caret-color: var(--color-primary); }
   to { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(0.6); }
 }
 .seat-enter { animation: seat-enter 0.85s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.seat-leave { animation: seat-leave 0.85s ease-in forwards; }
+.seat-leave { animation: seat-leave 0.85s 0.55s ease-in both; }
+.corpse-fall { animation: corpse-fall 0.7s cubic-bezier(0.55, 0, 0.8, 0.5) both; }
+@keyframes corpse-fall {
+  from { opacity: 0; transform: translate(calc(var(--dx, 0px) * 0.4), calc(var(--dy, 0px) * 0.4 - 40px)) rotate(-75deg); }
+  25% { opacity: 1; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .seat-enter { animation: none; }
   .seat-leave { display: none; }
+  .corpse-fall { animation: none; }
 }
 
 /* Dado del UNO: rueda, cae y muestra el resultado. */

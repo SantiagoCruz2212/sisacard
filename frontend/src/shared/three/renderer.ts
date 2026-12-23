@@ -3,6 +3,7 @@
 import { DirectionalLight, Group, HemisphereLight, OrthographicCamera, Scene, WebGLRenderer } from 'three';
 import type { Avatar } from '@/shared/models/avatar';
 import { buildCharacter } from '@/shared/three/model';
+import { add, shapes } from '@/shared/three/parts';
 
 const MAX_W = 512;
 const MAX_H = 727;
@@ -15,7 +16,12 @@ export interface Pose {
   walk: number | null;
   /** Segundos, para hélices y respiración. */
   time: number;
-  framing: 'bust' | 'full';
+  /** `seat`: cuerpo entero con su silla. `corpse`: tendido boca arriba, visto desde arriba. */
+  framing: 'bust' | 'full' | 'seat' | 'corpse';
+  /** 0 = de pie, 1 = sentado. */
+  sit?: number;
+  /** Solo la silla (quien ocupaba el puesto murió). */
+  empty?: boolean;
 }
 
 let renderer: WebGLRenderer | null = null;
@@ -34,6 +40,25 @@ function setup() {
   return r;
 }
 
+function buildChair() {
+  const g = new Group();
+  add(g, shapes.box(), '#8a5a35', [0, 0.56, -0.08], [1.05, 0.14, 0.85]);
+  add(g, shapes.box(), '#8a5a35', [0, 1.3, -0.52], [1.05, 1.35, 0.14]);
+  add(g, shapes.box(), '#6b4327', [0, 2.02, -0.52], [1.18, 0.14, 0.2]);
+  for (const x of [-0.42, 0.42]) for (const z of [-0.44, 0.28]) add(g, shapes.box(), '#4f301c', [x, 0.25, z], [0.12, 0.5, 0.12]);
+  return g;
+}
+
+let chair: Group | null = null;
+let blood: Group | null = null;
+
+function buildBlood() {
+  const g = new Group();
+  add(g, shapes.tube(1, 11), '#9f1d1d', [-0.9, -0.3, 0], [1.25, 0.06, 0.95]);
+  add(g, shapes.tube(1, 8), '#9f1d1d', [0.5, -0.3, 0.6], [0.6, 0.06, 0.45]);
+  return g;
+}
+
 function modelFor(avatar: Avatar) {
   const key = JSON.stringify(avatar);
   let model = models.get(key);
@@ -48,22 +73,28 @@ function modelFor(avatar: Avatar) {
 export function poseModel(model: Group, avatar: Avatar, pose: Pose) {
   const swing = pose.walk === null ? 0 : Math.sin(pose.walk) * 0.65;
   const bob = pose.walk === null ? Math.sin(pose.time * 2) * 0.012 : Math.abs(Math.cos(pose.walk)) * 0.07;
-  model.rotation.y = pose.yaw;
-  model.position.y = bob;
-  const set = (name: string, x: number) => {
+  const vehicle = avatar.sex === 'nonbinary';
+  const sit = vehicle ? 0 : (pose.sit ?? 0);
+  const corpse = pose.framing === 'corpse';
+  model.rotation.set(0, pose.yaw, 0);
+  model.position.set(0, bob - sit * 0.38, 0);
+  const set = (name: string, x: number, z: number) => {
     const part = model.getObjectByName(name);
-    if (part) part.rotation.x = x;
+    if (part) part.rotation.set(x, 0, z);
   };
-  set('legL', swing);
-  set('legR', -swing);
-  set('armL', -swing * 0.8);
-  set('armR', swing * 0.8);
+  // Sentado: piernas al frente y manos hacia la mesa. Muerto: brazos y piernas abiertos.
+  const spread = corpse ? 0.28 : 0;
+  set('legL', swing - sit * 1.45, -spread);
+  set('legR', -swing - sit * 1.45, spread);
+  set('armL', -swing * 0.8 - sit * 0.55, corpse ? -1.25 : -0.14);
+  set('armR', swing * 0.8 - sit * 0.55, corpse ? 1.25 : 0.14);
   model.traverse((part) => {
     if (part.name === 'rotor') part.rotation.y = pose.time * 14;
     if (part.name === 'wheel') part.rotation.x = pose.walk === null ? 0 : pose.walk;
   });
   const pet = model.getObjectByName('pet');
   if (pet) {
+    pet.visible = !corpse;
     // En el busto la mascota va a la altura de la mesa; de cuerpo entero, en el suelo.
     pet.position.set(0.72, (pose.framing === 'bust' ? 1.25 : 0) + (pose.walk === null ? 0 : Math.abs(Math.sin(pose.walk)) * 0.12), 0.25);
   }
@@ -77,23 +108,47 @@ export function drawCharacter(target: CanvasRenderingContext2D, avatar: Avatar, 
   const height = Math.min(MAX_H, target.canvas.height);
 
   const vehicle = avatar.sex === 'nonbinary';
+  const corpse = pose.framing === 'corpse';
   const [bottom, top] = vehicle ? (pose.framing === 'bust' ? [0, 3.6] : [-0.3, 3.9]) : pose.framing === 'bust' ? [1.18, 4.28] : [-0.12, 4.38];
-  const half = (top - bottom) / 2;
-  const center = bottom + half;
-  camera.left = -half / ASPECT;
-  camera.right = half / ASPECT;
+  // El cadáver llena el ancho del lienzo; los demás, el alto.
+  const half = corpse ? 2.6 * (height / width) : (top - bottom) / 2;
+  const halfW = corpse ? 2.6 : half / ASPECT;
+  const center = corpse ? 0 : bottom + half;
+  camera.left = -halfW;
+  camera.right = halfW;
   camera.top = half;
   camera.bottom = -half;
-  camera.position.set(0, center + 1.6, 10);
+  camera.position.set(0, corpse ? 10 : center + 1.6, corpse ? 6 : 10);
   camera.lookAt(0, center, 0);
   camera.updateProjectionMatrix();
 
   const model = modelFor(avatar);
   poseModel(model, avatar, pose);
-  scene.add(model);
+  const stage = new Group();
+  if (corpse) {
+    // Tendido boca arriba con la cabeza hacia un lado; los vehículos quedan volcados.
+    if (vehicle) model.rotation.z = 1.2;
+    else {
+      model.rotation.set(-Math.PI / 2, 0, 0);
+      model.position.set(0, 0.2, 2.1);
+    }
+    const body = new Group();
+    body.add(model);
+    body.rotation.y = pose.yaw;
+    stage.add((blood ??= buildBlood()), body);
+  } else {
+    if (pose.sit !== undefined && !vehicle && pose.walk === null) {
+      chair ??= buildChair();
+      chair.rotation.y = pose.yaw;
+      stage.add(chair);
+    }
+    if (!pose.empty) stage.add(model);
+  }
+  scene.add(stage);
   renderer.setViewport(0, 0, width, height);
   renderer.render(scene, camera);
-  scene.remove(model);
+  scene.remove(stage);
+  stage.clear();
   target.clearRect(0, 0, target.canvas.width, target.canvas.height);
   target.drawImage(renderer.domElement, 0, MAX_H - height, width, height, 0, 0, target.canvas.width, target.canvas.height);
 }
