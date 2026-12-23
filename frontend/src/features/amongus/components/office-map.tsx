@@ -1,7 +1,24 @@
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import type { Avatar } from '@/shared/models/avatar';
 import type { AmongUsView } from '@/shared/models/realtime';
+
+/** Personaje que mira hacia donde se mueve y da pasos mientras cambia de posición. */
+function Walker({ avatar, x, y, label }: { avatar: Avatar; x: number; y: number; label: string }) {
+  const last = useRef({ x, y });
+  const [move, setMove] = useState({ facing: 0, walking: false });
+  useEffect(() => {
+    const dx = x - last.current.x;
+    const dy = y - last.current.y;
+    last.current = { x, y };
+    if (!dx && !dy) return;
+    setMove({ facing: Math.atan2(dx, dy), walking: true });
+    const timer = setTimeout(() => setMove((m) => ({ ...m, walking: false })), 180);
+    return () => clearTimeout(timer);
+  }, [x, y]);
+  return <LowPolyAvatar avatar={avatar} size={34} label={label} framing="full" motion="idle" facing={move.facing} walking={move.walking} />;
+}
 
 interface OfficeMapProps {
   view: AmongUsView;
@@ -66,7 +83,7 @@ export function OfficeMap({ view, meId, avatarOf }: OfficeMapProps) {
             className="absolute flex -translate-x-1/2 -translate-y-[85%] flex-col items-center transition-[left,top] duration-100 ease-linear"
             style={{ left: pct(p.x, map.width), top: pct(p.y, map.height), opacity: ghost ? 0.45 : 1, filter: ghost ? 'grayscale(1)' : undefined }}
           >
-            {avatar && <LowPolyAvatar avatar={avatar} size={30} label={p.username} />}
+            {avatar && <Walker avatar={avatar} x={p.x} y={p.y} label={p.username} />}
             <span
               className={`mt-0.5 rounded px-1 text-[10px] leading-tight ${p.impostor ? 'bg-bad text-white' : p.id === meId ? 'bg-primary text-on-primary' : 'bg-black/60 text-white'}`}
             >

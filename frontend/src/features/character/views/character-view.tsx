@@ -34,7 +34,7 @@ export function CharacterView() {
         ) : (
           <div className="grid items-start gap-6 md:grid-cols-[240px_1fr]">
             <div className="flex flex-col items-center gap-3 rounded-xl bg-table p-4 md:sticky md:top-4">
-              <LowPolyAvatar avatar={draft} size={190} label={editor.username} />
+              <LowPolyAvatar avatar={draft} size={190} label={editor.username} motion="turntable" framing="full" />
               <span className="rounded-full bg-black/60 px-3 py-0.5 text-sm text-white">{editor.username}</span>
             </div>
 

@@ -1,3 +1,5 @@
+import { lazy, Suspense } from 'react';
+import type { Character3DProps } from '@/shared/ui/character-3d';
 import { HAT_PALETTE, PALETTE, type Avatar, type HumanAvatar } from '@/shared/models/avatar';
 
 /** Aclara (amount > 0) u oscurece (amount < 0) un color #rrggbb; es lo que da el aspecto de facetas. */
@@ -1022,13 +1024,32 @@ interface LowPolyAvatarProps {
   size?: number;
   className?: string;
   label?: string;
+  motion?: Character3DProps['motion'];
+  /** Hacia dónde mira, en radianes (0 = de frente). */
+  facing?: number;
+  walking?: boolean;
+  framing?: Character3DProps['framing'];
 }
 
+const Character3D = lazy(() => import('@/shared/ui/character-3d'));
+// Sin WebGL (o en las pruebas) se usa el dibujo plano.
+const has3D = typeof WebGL2RenderingContext !== 'undefined';
+
 /**
- * Personaje de polígonos planos (estilo low-poly), de busto, pensado para verse sentado a la mesa.
- * Quien eligió "no binario" se ve como un vehículo: helicóptero Apache o moto.
+ * Personaje de polígonos en 3D: gira y camina. Mientras carga, o si el equipo no soporta 3D,
+ * se muestra el dibujo plano. Quien eligió "no binario" se ve como helicóptero Apache o moto.
  */
-export function LowPolyAvatar({ avatar, size = 96, className = '', label }: LowPolyAvatarProps) {
+export function LowPolyAvatar({ avatar, size = 96, className = '', label, ...view }: LowPolyAvatarProps) {
+  const flat = <FlatAvatar avatar={avatar} size={size} className={className} label={label} />;
+  if (!has3D) return flat;
+  return (
+    <Suspense fallback={flat}>
+      <Character3D avatar={avatar} size={size} className={className} label={label ?? 'personaje'} {...view} />
+    </Suspense>
+  );
+}
+
+function FlatAvatar({ avatar, size, className, label }: { avatar: Avatar; size: number; className: string; label?: string }) {
   return (
     <svg
       viewBox="0 -22 100 142"

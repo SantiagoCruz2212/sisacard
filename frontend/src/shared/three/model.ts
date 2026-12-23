@@ -1,0 +1,196 @@
+// Arma el modelo 3D completo de un personaje (o vehículo) a partir de su configuración. Pies en y = 0.
+import { Group } from 'three';
+import { PALETTE, type Avatar, type HumanAvatar } from '@/shared/models/avatar';
+import { add, group, shapes, tint } from '@/shared/three/parts';
+import { beard, face, glasses, hair, hat, headWear, type Colors } from '@/shared/three/head';
+
+const { box, gem, ico, ball, dome, cone, tube, ring } = shapes;
+const sides = [-1, 1] as const;
+const PANTS = '#333a4a';
+const SHOE = '#22242b';
+
+function body(root: Group, a: HumanAvatar, c: Colors) {
+  const female = a.sex === 'female';
+  const style = a.clothes;
+  const cloth = style === 'armor' ? '#9aa3ad' : style === 'vest' ? '#ecebe4' : c.cloth;
+  const dress = style === 'dress';
+
+  for (const s of sides) {
+    const leg = group(root, s < 0 ? 'legL' : 'legR', [s * 0.19, 1.12, 0]);
+    add(leg, tube(1.25, 6), dress ? c.skin : PANTS, [0, -0.52, 0], [0.12, 1.02, 0.12]);
+    add(leg, box(), SHOE, [0, -1.04, 0.08], [0.25, 0.16, 0.4]);
+  }
+
+  add(root, tube(female ? 1.2 : 1.35, 7), cloth, [0, 1.62, 0], [female ? 0.32 : 0.34, 1.04, 0.25]);
+
+  if (dress) add(root, cone(8), c.cloth, [0, 1.0, 0], [0.62, 0.85, 0.5]);
+  if (style === 'robe') {
+    add(root, tube(0.62, 8), c.cloth, [0, 0.82, 0], [0.56, 1.45, 0.44]);
+    add(root, box(), '#f2c230', [0, 1.3, 0.34], [0.08, 1.3, 0.04], [-0.12, 0, 0]);
+  }
+  if (style === 'vest')
+    for (const s of sides) add(root, box(), c.cloth, [s * 0.24, 1.62, 0.04], [0.24, 0.96, 0.5], [0, 0, s * 0.08]);
+  if (style === 'hoodie') {
+    add(root, dome(), tint(c.cloth, -0.2), [0, 2.0, -0.24], [0.36, 0.3, 0.28], [-1.9, 0, 0]);
+    for (const s of sides) add(root, box(), '#ffffff', [s * 0.07, 1.84, 0.29], [0.028, 0.36, 0.028]);
+  }
+  if (style === 'suit') {
+    add(root, cone(3), '#f4f4f4', [0, 1.84, 0.24], [0.2, 0.55, 0.07], [Math.PI, 0, 0]);
+    add(root, box(), '#c0392b', [0, 1.74, 0.31], [0.08, 0.5, 0.03]);
+  }
+  if (style === 'armor') {
+    for (const s of sides) add(root, ico(), '#7b838f', [s * 0.47, 2.05, 0], [0.22, 0.18, 0.22]);
+    add(root, tube(1, 7), '#6b4f2a', [0, 1.18, 0], [0.37, 0.14, 0.28]);
+    add(root, gem(), '#f2c230', [0, 1.72, 0.29], [0.1, 0.14, 0.05]);
+  }
+  if (style === 'sweater') add(root, box(), tint(c.cloth, 0.3), [0, 1.62, 0], [0.82, 0.16, 0.45]);
+  if (style === 'sweater' || style === 'tshirt') add(root, ring(0.2, 9), tint(c.cloth, -0.2), [0, 2.13, 0], [0.18, 0.18, 0.2], [Math.PI / 2, 0, 0]);
+
+  const longSleeve = style !== 'tshirt' && style !== 'dress';
+  for (const s of sides) {
+    const arm = group(root, s < 0 ? 'armL' : 'armR', [s * 0.47, 2.03, 0]);
+    arm.rotation.z = s * 0.14;
+    add(arm, tube(1.3, 6), cloth, [0, -0.24, 0], [0.11, 0.5, 0.11]);
+    add(arm, tube(1.2, 6), longSleeve ? tint(cloth, -0.08) : c.skin, [0, -0.68, 0], [0.085, 0.42, 0.085]);
+    add(arm, ico(), c.skin, [0, -0.96, 0], 0.12);
+  }
+
+  add(root, tube(1, 7), tint(c.skin, -0.12), [0, 2.2, 0], [0.16, 0.24, 0.16]);
+  neckWear(root, a, c);
+}
+
+function neckWear(root: Group, a: HumanAvatar, c: Colors) {
+  switch (a.accessory) {
+    case 'necklace':
+      add(root, ring(0.07, 14), '#f2c230', [0, 2.04, 0.08], [0.27, 0.27, 0.27], [Math.PI / 2 + 0.5, 0, 0]);
+      add(root, gem(), '#e0407a', [0, 1.86, 0.32], 0.08);
+      return;
+    case 'scarf':
+      add(root, ring(0.42, 9), c.hat, [0, 2.14, 0], [0.25, 0.23, 0.25], [Math.PI / 2, 0, 0]);
+      add(root, box(), tint(c.hat, 0.1), [0.14, 1.78, 0.34], [0.2, 0.68, 0.08], [0, 0, 0.1]);
+      return;
+    case 'bowtie':
+      for (const s of sides) add(root, cone(4), '#c0392b', [s * 0.1, 2.02, 0.31], [0.09, 0.18, 0.07], [0, 0, s * (Math.PI / 2)]);
+      add(root, ico(), '#8a2218', [0, 2.02, 0.32], 0.055);
+      return;
+    case 'medal':
+      for (const s of sides) add(root, box(), s < 0 ? '#c0392b' : '#2d5fa8', [s * 0.08, 1.84, 0.31], [0.07, 0.44, 0.03], [0, 0, s * 0.35]);
+      add(root, tube(1, 9), '#f2c230', [0, 1.58, 0.33], [0.13, 0.05, 0.13], [Math.PI / 2, 0, 0]);
+      return;
+    case 'tie':
+      add(root, gem(), '#1d4ed8', [0, 2.03, 0.3], [0.08, 0.07, 0.05]);
+      add(root, cone(4), '#2563eb', [0, 1.66, 0.32], [0.12, 0.66, 0.05], [Math.PI, 0, 0]);
+      return;
+  }
+}
+
+type PetStyle = Exclude<HumanAvatar['pet'], 'none'>;
+
+const PET_COLORS: Record<PetStyle, [string, string]> = {
+  dog: ['#c98b4a', '#6b4423'],
+  cat: ['#9ca3af', '#6b7280'],
+  rabbit: ['#f3f4f6', '#f9a8d4'],
+  parrot: ['#dc2626', '#2563eb'],
+  dragon: ['#22c55e', '#facc15'],
+  panda: ['#f9fafb', '#1f2937'],
+  owl: ['#a16207', '#fde68a'],
+  phoenix: ['#f97316', '#facc15'],
+  bear: ['#7c4a21', '#4a2a12'],
+  fox: ['#f97316', '#fff7ed'],
+  frog: ['#22c55e', '#4ade80'],
+  penguin: ['#1f2937', '#f9fafb'],
+};
+
+function petModel(root: Group, kind: PetStyle) {
+  const g = group(root, 'pet');
+  const [main, accent] = PET_COLORS[kind];
+  const bird = kind === 'parrot' || kind === 'owl' || kind === 'penguin' || kind === 'phoenix';
+  add(g, ball(), main, [0, 0.27, 0], [0.24, 0.29, 0.22]);
+  add(g, ball(), main, [0, 0.66, 0.04], [0.23, 0.21, 0.21]);
+  for (const s of sides) {
+    const eyeSize = kind === 'owl' ? 0.07 : 0.035;
+    if (kind === 'panda') add(g, ico(), accent, [s * 0.09, 0.69, 0.22], [0.075, 0.09, 0.03]);
+    if (kind === 'owl' || kind === 'frog') add(g, ico(), '#ffffff', [s * 0.1, kind === 'frog' ? 0.86 : 0.7, 0.18], 0.095);
+    add(g, ico(), '#111114', [s * 0.09, kind === 'frog' ? 0.87 : 0.7, 0.26], eyeSize);
+    add(g, box(), bird ? '#f59e0b' : tint(main, -0.2), [s * 0.11, 0.03, 0.08], [0.11, 0.07, 0.17]);
+    if (kind === 'cat' || kind === 'fox') add(g, cone(4), accent === '#fff7ed' ? main : accent, [s * 0.15, 0.9, 0], [0.09, 0.2, 0.06], [0, 0, -s * 0.35]);
+    if (kind === 'dog') add(g, box(), accent, [s * 0.24, 0.66, 0], [0.09, 0.26, 0.13], [0, 0, s * 0.25]);
+    if (kind === 'rabbit') add(g, box(), main, [s * 0.09, 1.02, 0], [0.09, 0.38, 0.06], [0, 0, -s * 0.12]);
+    if (kind === 'bear' || kind === 'panda') add(g, ico(), accent, [s * 0.16, 0.84, 0], 0.085);
+    if (bird) add(g, box(), kind === 'penguin' ? main : accent, [s * 0.26, 0.3, 0], [0.07, 0.34, 0.2], [0, 0, s * 0.35]);
+    if (kind === 'dragon') {
+      add(g, cone(3), '#15803d', [s * 0.34, 0.46, -0.14], [0.24, 0.44, 0.04], [0, 0, -s * 1.1]);
+      add(g, cone(4), accent, [s * 0.11, 0.9, 0], [0.05, 0.17, 0.05], [0, 0, -s * 0.3]);
+    }
+  }
+  if (bird) add(g, cone(4), '#f59e0b', [0, 0.62, 0.28], [0.07, 0.14, 0.07], [Math.PI / 2, 0, 0]);
+  else add(g, ico(), kind === 'fox' ? accent : tint(main, 0.3), [0, 0.6, 0.22], [0.11, 0.075, 0.08]);
+  if (kind === 'penguin') add(g, ball(), accent, [0, 0.26, 0.09], [0.17, 0.23, 0.15]);
+  if (kind === 'phoenix') add(g, cone(5), accent, [0, 0.99, -0.02], [0.08, 0.3, 0.08]);
+  if (kind === 'fox' || kind === 'cat' || kind === 'dog' || kind === 'dragon')
+    add(g, cone(5), kind === 'fox' ? main : tint(main, -0.1), [0, 0.26, -0.34], [0.11, 0.46, 0.11], [-1.15, 0, 0]);
+}
+
+function apache(root: Group) {
+  const olive = '#55683f';
+  const g = group(root, 'vehicle', [0, 1.55, 0]);
+  add(g, ball(), olive, [0, 0, 0.1], [0.55, 0.5, 0.95]);
+  add(g, ball(), '#7fb8d8', [0, 0.14, 0.72], [0.34, 0.3, 0.42]);
+  add(g, box(), tint(olive, -0.2), [0, 0.1, -1.15], [0.18, 0.18, 1.1]);
+  add(g, box(), olive, [0, 0.38, -1.65], [0.08, 0.6, 0.28]);
+  add(g, box(), '#2b2f22', [0, 0.62, 0.05], [0.14, 0.3, 0.14]);
+  const rotor = group(g, 'rotor', [0, 0.8, 0.05]);
+  add(rotor, box(), '#1a1d14', [0, 0, 0], [2.5, 0.04, 0.16]);
+  add(rotor, box(), '#1a1d14', [0, 0, 0], [0.16, 0.04, 2.5]);
+  for (const s of sides) {
+    add(g, box(), '#6b6f66', [s * 0.72, -0.12, 0.1], [0.5, 0.08, 0.34]);
+    add(g, tube(1, 7), '#3a3d36', [s * 0.82, -0.27, 0.1], [0.13, 0.55, 0.13], [Math.PI / 2, 0, 0]);
+    add(g, box(), '#2b2f22', [s * 0.42, -0.68, 0.1], [0.08, 0.08, 1.6]);
+    add(g, box(), '#2b2f22', [s * 0.36, -0.52, 0.1], [0.06, 0.34, 0.06], [0, 0, s * 0.3]);
+  }
+}
+
+function motorcycle(root: Group) {
+  const red = '#c0392b';
+  const g = group(root, 'vehicle', [0, 0.62, 0]);
+  for (const z of [-0.85, 0.85]) {
+    const wheel = group(g, 'wheel', [0, 0, z]);
+    add(wheel, ring(0.26, 12), '#1b1b20', [0, 0, 0], 0.48, [0, Math.PI / 2, 0]);
+    add(wheel, tube(1, 6), '#a8adb5', [0, 0, 0], [0.22, 0.14, 0.22], [0, 0, Math.PI / 2]);
+    add(wheel, box(), '#d0d4da', [0, 0, 0], [0.05, 0.84, 0.05]);
+    add(wheel, box(), '#d0d4da', [0, 0, 0], [0.05, 0.05, 0.84]);
+  }
+  add(g, box(), '#5a5f69', [0, 0.12, 0], [0.4, 0.44, 0.62]);
+  add(g, ball(), red, [0, 0.52, 0.2], [0.33, 0.28, 0.55]);
+  add(g, box(), '#1d1d22', [0, 0.52, -0.42], [0.34, 0.14, 0.6]);
+  add(g, cone(4), tint(red, -0.2), [0, 0.6, -0.9], [0.24, 0.55, 0.16], [-Math.PI / 2, 0, 0]);
+  for (const s of sides) add(g, box(), '#8a909b', [s * 0.17, 0.44, 0.73], [0.07, 1.0, 0.07], [-0.3, 0, 0]);
+  add(g, box(), '#1d1d22', [0, 0.95, 0.55], [0.85, 0.08, 0.08]);
+  add(g, ico(), '#ffe27a', [0, 0.76, 0.76], 0.16);
+  add(g, tube(1, 7), '#b9bec6', [0.3, 0.02, -0.55], [0.09, 0.9, 0.09], [Math.PI / 2, 0, 0]);
+}
+
+export function buildCharacter(avatar: Avatar): Group {
+  const root = new Group();
+  if (avatar.sex === 'nonbinary') {
+    (avatar.vehicle === 'apache' ? apache : motorcycle)(root);
+    return root;
+  }
+  const colors: Colors = {
+    skin: PALETTE.skin[avatar.skin] ?? PALETTE.skin[0],
+    hair: PALETTE.hairColor[avatar.hairColor] ?? PALETTE.hairColor[0],
+    eye: PALETTE.eyeColor[avatar.eyeColor] ?? PALETTE.eyeColor[0],
+    cloth: PALETTE.clothesColor[avatar.clothesColor] ?? PALETTE.clothesColor[0],
+    hat: PALETTE.clothesColor[avatar.hatColor ?? 0] ?? PALETTE.clothesColor[0],
+  };
+  body(root, avatar, colors);
+  const head = group(root, 'head', [0, 2.82, 0]);
+  face(head, avatar, colors);
+  beard(head, avatar, colors);
+  hair(head, avatar, colors);
+  hat(head, avatar, colors);
+  glasses(head, avatar);
+  headWear(head, avatar);
+  if (avatar.pet && avatar.pet !== 'none') petModel(root, avatar.pet);
+  return root;
+}

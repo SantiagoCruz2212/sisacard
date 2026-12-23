@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +54,15 @@ interface SeatViewProps {
 }
 
 function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, fresh, motion, skin }: SeatViewProps) {
+  // Mientras dura la animación de entrada o salida, el personaje camina.
+  const [walking, setWalking] = useState(Boolean(motion));
+  useEffect(() => {
+    setWalking(Boolean(motion));
+    if (motion !== 'enter') return;
+    const timer = setTimeout(() => setWalking(false), 850);
+    return () => clearTimeout(timer);
+  }, [motion]);
+
   return (
     <div
       className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 transition-[left,top] duration-700 ease-in-out ${motion === 'leave' ? 'pointer-events-none z-0' : ''}`}
@@ -65,7 +75,15 @@ function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, f
         {active && <span className="absolute -top-3 z-10 animate-bounce text-lg">🔔</span>}
         <div className={`relative rounded-xl p-0.5 ${active ? 'bg-primary/30 ring-2 ring-primary' : ''} ${fresh ? 'animate-[recoil_0.45s_ease-in-out]' : ''}`}>
           {dead && <Smoke fresh={fresh} />}
-          <LowPolyAvatar avatar={player.avatar} size={size} label={player.username} />
+          <LowPolyAvatar
+            avatar={player.avatar}
+            size={size}
+            label={player.username}
+            motion="idle"
+            walking={walking}
+            framing={walking ? 'full' : 'bust'}
+            facing={walking ? (motion === 'enter' ? 1 : -1) * (pos.left > 50 ? -1.5 : 1.5) : ((50 - pos.left) / 50) * 0.9}
+          />
           {skin && <SkinArt skinId={skin.skinId} wear={skin.wear} seed={skin.seed} className="absolute -right-4 bottom-1 w-10 drop-shadow" />}
         </div>
         <div className="-mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-card px-2 py-0.5 text-xs">
