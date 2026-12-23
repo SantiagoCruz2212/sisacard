@@ -500,4 +500,13 @@ export const en: typeof es = {
     combo: { western: 'Wild West', rockstar: 'Rockstar', party: 'Party', xmas: 'Holidays', gamer: 'Gamer', royalty: 'Royalty' },
     pack: { starter: 'Starter', arsenal: 'Arsenal', tour: 'Grand tour', mega: 'Mega pack' },
   },
+  slots: {
+    title: 'Slots',
+    bet: 'Bet',
+    spin: 'Spin for {{bet}}',
+    win: 'You won {{amount}} ZorraCoins!',
+    lose: 'Not this time.',
+    paytable: 'Payouts (times your bet)',
+    note: 'Over time the machine keeps about 7%. It only uses in-game ZorraCoins.',
+  },
 };

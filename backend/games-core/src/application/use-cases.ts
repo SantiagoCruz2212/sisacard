@@ -1,3 +1,4 @@
+import { multiplierOf, SLOT_BETS, spinReels } from '../domain/slots.js';
 import { COMBO_DISCOUNT, DAILY_DISCOUNT, dealEndsAt, dealIndex, discounted } from '../domain/deals.js';
 import { randomBytes } from 'node:crypto';
 import type { GameAction } from '../domain/game.js';
@@ -333,6 +334,22 @@ export class BuyCombo {
     if (!offer.missing.length) throw new DomainError('Ya tienes todo este combo');
     if (!this.wallet.purchaseMany(userId, offer.missing, offer.price)) throw new DomainError('No te alcanzan las ZorraCoins');
     return shopView(this.wallet, userId);
+  }
+}
+
+export class SpinSlots {
+  constructor(
+    private wallet: WalletRepository,
+    private random: () => number = Math.random,
+  ) {}
+
+  execute(userId: string, bet: unknown) {
+    if (!SLOT_BETS.includes(bet as (typeof SLOT_BETS)[number])) throw new DomainError('Apuesta no válida');
+    const stake = bet as number;
+    const reels = spinReels(this.random);
+    const payout = stake * multiplierOf(reels);
+    if (!this.wallet.settle(userId, stake, payout)) throw new DomainError('No te alcanzan las ZorraCoins');
+    return { reels, payout, coins: this.wallet.balance(userId) };
   }
 }
 

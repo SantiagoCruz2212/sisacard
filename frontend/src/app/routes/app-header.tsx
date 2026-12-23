@@ -1,4 +1,4 @@
-import { Gift, LogOut, Store, Swords, Trophy, UserRound } from 'lucide-react';
+import { Dices, Gift, LogOut, Store, Swords, Trophy, UserRound } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink } from 'react-router-dom';
 import { useSession } from '@/shared/hooks/use-session';
@@ -13,6 +13,7 @@ export function AppHeader() {
   const links = [
     { to: '/', icon: Swords, label: t('lobby.games') },
     { to: '/loot', icon: Gift, label: t('loot.title') },
+    { to: '/slots', icon: Dices, label: t('slots.title') },
     { to: '/shop', icon: Store, label: t('lobby.shop') },
     { to: '/character', icon: UserRound, label: t('lobby.character') },
     { to: '/leaderboard', icon: Trophy, label: t('lobby.leaderboard') },

@@ -186,3 +186,8 @@ input, textarea { caret-color: var(--color-primary); }
 /* Cartas: cada una que llega a la mano o a la mesa se "reparte". */
 .deal-row > * { animation: deal-in 240ms var(--ease-out) backwards; }
 @media (prefers-reduced-motion: reduce) { .deal-row > * { animation-name: fade-in; } }
+
+/* Rodillo de la tragaperras: sube desde arriba y frena en el símbolo premiado. */
+@keyframes reel { from { transform: translateY(0); } to { transform: translateY(var(--stop)); } }
+.reel-spin { animation-name: reel; animation-timing-function: cubic-bezier(0.2, 0.7, 0.15, 1); animation-fill-mode: backwards; }
+@media (prefers-reduced-motion: reduce) { .reel-spin { animation-name: fade-in; } }

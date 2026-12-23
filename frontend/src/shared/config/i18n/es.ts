@@ -498,4 +498,13 @@ export const es = {
     combo: { western: 'Lejano Oeste', rockstar: 'Estrella de rock', party: 'Fiesta', xmas: 'Navidad', gamer: 'Gamer', royalty: 'Realeza' },
     pack: { starter: 'Para empezar', arsenal: 'Arsenal', tour: 'Vuelta completa', mega: 'Mega paquete' },
   },
+  slots: {
+    title: 'Tragaperras',
+    bet: 'Apuesta',
+    spin: 'Girar por {{bet}}',
+    win: '¡Ganaste {{amount}} ZorraCoins!',
+    lose: 'Esta vez no.',
+    paytable: 'Premios (veces tu apuesta)',
+    note: 'A la larga la máquina se queda con cerca del 7 %. Solo usa ZorraCoins del juego.',
+  },
 };

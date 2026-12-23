@@ -7,6 +7,7 @@ import { RecordGameStats } from './application/record-game-stats.js';
 import {
   BuyBattlePass,
   BuyCombo,
+  SpinSlots,
   BuyItem,
   CreateRoom,
   GetAvatar,
@@ -105,6 +106,7 @@ const httpApp = createHttpApp({
   buyItem: new BuyItem(wallet),
   buyPass: new BuyBattlePass(wallet),
   buyCombo: new BuyCombo(wallet),
+  spinSlots: new SpinSlots(wallet),
   loot: new LootService(new SqliteLootRepository(`${dataDir.replace(/[\\/]+$/, '')}/games.db`), wallet),
   gatewaySecret,
 });

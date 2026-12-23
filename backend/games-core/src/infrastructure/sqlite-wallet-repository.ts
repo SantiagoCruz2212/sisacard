@@ -57,6 +57,11 @@ export class SqliteWalletRepository implements WalletRepository {
     return rows.map((r) => r.item_id);
   }
 
+  settle(userId: string, stake: number, payout: number) {
+    const done = this.db.prepare('UPDATE wallets SET coins = coins - ? + ? WHERE user_id = ? AND coins >= ?').run(stake, payout, userId, stake);
+    return Number(done.changes) > 0;
+  }
+
   purchase(userId: string, itemId: string, price: number) {
     return this.purchaseMany(userId, [itemId], price);
   }

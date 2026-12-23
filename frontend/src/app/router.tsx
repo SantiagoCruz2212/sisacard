@@ -4,6 +4,7 @@ import { RegisterView } from '@/features/auth/views/register-view';
 import { CharacterView } from '@/features/character/views/character-view';
 import { LeaderboardView } from '@/features/leaderboard/views/leaderboard-view';
 import { LootView } from '@/features/loot/views/loot-view';
+import { SlotsView } from '@/features/slots/views/slots-view';
 import { ShopView } from '@/features/shop/views/shop-view';
 import { ProfileView } from '@/features/profile/views/profile-view';
 import { AuthenticatedLayout } from '@/app/routes/authenticated-layout';
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
           { path: '/leaderboard', element: <LeaderboardView /> },
           { path: '/character', element: <CharacterView /> },
           { path: '/shop', element: <ShopView /> },
+          { path: '/slots', element: <SlotsView /> },
           { path: '/loot', element: <LootView /> },
           { path: '/room', element: <RoomRoute /> },
         ],
