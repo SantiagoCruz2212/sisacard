@@ -218,7 +218,12 @@ function blip(c: AudioContext, at: number, type: OscillatorType, from: number, t
 }
 
 function playGag(c: AudioContext, t: number, vehicle: Exclude<Vehicle, 'apache' | 'motorcycle'>, seconds: number) {
-  if (vehicle === 'cart') {
+  if (vehicle === 'meeting') {
+    // tono de "alguien se unió a la llamada" y el murmullo del que no apagó el micrófono
+    blip(c, t, 'sine', 660, 660, 0.18, 0.2);
+    blip(c, t + 0.2, 'sine', 880, 880, 0.25, 0.2);
+    for (let at = 0.5; at < seconds; at += 0.13) blip(c, t + at, 'sawtooth', 110 + Math.random() * 70, 90 + Math.random() * 60, 0.11, 0.07);
+  } else if (vehicle === 'cart') {
     // rueda chueca chirriando y la caja registradora
     for (let at = 0; at < seconds - 0.2; at += 0.22) blip(c, t + at, 'square', 1500, 1900, 0.08, 0.04);
     blip(c, t + seconds - 0.2, 'triangle', 2100, 2100, 0.35, 0.2);

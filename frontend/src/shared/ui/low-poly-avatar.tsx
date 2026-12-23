@@ -1123,7 +1123,32 @@ function Toilet() {
   );
 }
 
-const FLAT_VEHICLES = { apache: Apache, motorcycle: Motorcycle, cart: Cart, influencer: Influencer, coffee: Coffee, toilet: Toilet };
+function Meeting() {
+  return (
+    <>
+      <Poly p="20,0 82,0 82,34 20,34" fill="#2b2f36" />
+      <Poly p="23,3 79,3 79,31 23,31" fill="#f4f5f7" />
+      <Poly p="30,21 37,21 37,28 30,28" fill="#ef4444" />
+      <Poly p="42,17 49,17 49,28 42,28" fill="#f59e0b" />
+      <Poly p="54,12 61,12 61,28 54,28" fill="#22c55e" />
+      <Poly p="66,7 73,7 73,28 66,28" fill="#3b82f6" />
+      <Poly p="32,36 70,36 68,72 34,72" fill="#3b5bdb" />
+      <Poly p="22,72 80,72 76,82 26,82" fill="#3b5bdb" />
+      <Poly p="22,72 80,72 79,76 23,76" fill="#5c7cfa" />
+      <Poly p="48,82 54,82 54,94 48,94" fill="#c9ced6" />
+      <Poly p="24,94 78,94 76,98 26,98" fill="#2b2f36" />
+      <Poly p={octagon(28, 102, 6)} fill="#1b1b20" />
+      <Poly p={octagon(74, 102, 6)} fill="#1b1b20" />
+      <Poly p={octagon(12, 48, 11)} fill="#ffffff" />
+      <Poly p="11,40 13,40 13,49 11,49" fill="#111114" />
+      <Poly p="12,47 19,47 19,49 12,49" fill="#111114" />
+      <Poly p="78,48 98,44 100,60 80,64" fill="#fdf6e3" />
+      <Poly p="78,48 90,55 98,44" fill="#e0a100" />
+    </>
+  );
+}
+
+const FLAT_VEHICLES = { apache: Apache, motorcycle: Motorcycle, cart: Cart, influencer: Influencer, coffee: Coffee, toilet: Toilet, meeting: Meeting };
 
 // ---------------------------------------------------------------- componente
 interface LowPolyAvatarProps {

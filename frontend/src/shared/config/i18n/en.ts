@@ -346,7 +346,7 @@ export const en: typeof es = {
     random: 'Random',
     styles: {
       sex: { male: 'Male', female: 'Female', nonbinary: 'Non-binary' },
-      vehicle: { apache: 'Apache helicopter', motorcycle: 'Motorcycle', cart: 'Impulse-buy cart', influencer: 'Influencer scooter', coffee: 'Office coffee addict', toilet: 'Home-office throne' },
+      vehicle: { apache: 'Apache helicopter', motorcycle: 'Motorcycle', cart: 'Impulse-buy cart', influencer: 'Influencer scooter', coffee: 'Office coffee addict', toilet: 'Home-office throne', meeting: 'Should-have-been-an-email chair' },
       hair: { short: 'Short', long: 'Long', spiky: 'Spiky', bob: 'Bob', bun: 'Bun', bald: 'Bald', ponytail: 'Ponytail', afro: 'Afro', mohawk: 'Mohawk', curly: 'Curly', buzz: 'Buzz cut', pigtails: 'Pigtails', sidepart: 'Side part' },
       eyes: { normal: 'Normal', sleepy: 'Sleepy', angry: 'Angry', happy: 'Happy', wink: 'Wink', surprised: 'Surprised' },
       mouth: { smile: 'Smile', neutral: 'Neutral', grin: 'Grin', open: 'Open', frown: 'Sad', smirk: 'Smirk', tongue: 'Tongue' },

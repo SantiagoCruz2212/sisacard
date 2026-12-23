@@ -257,7 +257,34 @@ function toilet(root: Group) {
   add(g, box(), '#ffffff', [-0.75, 2.95, -0.22], [0.3, 0.55, 0.03], [-0.25, 0, 0]);
 }
 
-const VEHICLE_MODELS = { apache, motorcycle, cart, influencer, coffee, toilet };
+/** "Esta reunión pudo ser un correo": silla de oficina con la presentación eterna a cuestas. */
+function meeting(root: Group) {
+  const blue = '#3b5bdb';
+  const g = group(root, 'vehicle');
+  for (const s of sides) for (const z of [-0.55, 0.55]) smallWheel(g, s * 0.65, z, 0.18);
+  for (const s of sides) add(g, box(), '#2b2f36', [0, 0.38, 0], [1.6, 0.09, 0.12], [0, s * 0.7, 0]);
+  add(g, tube(1, 8), '#c9ced6', [0, 0.75, 0], [0.11, 0.75, 0.11]);
+  add(g, box(), blue, [0, 1.18, 0], [1.15, 0.22, 1.05]);
+  add(g, box(), blue, [0, 1.98, -0.52], [1.05, 1.3, 0.18]);
+  for (const s of sides) {
+    add(g, box(), '#2b2f36', [s * 0.65, 1.55, 0], [0.14, 0.1, 0.8]);
+    add(g, box(), '#2b2f36', [s * 0.65, 1.37, -0.05], [0.09, 0.32, 0.09]);
+  }
+  // diapositiva 47 de 112, con su gráfica
+  add(g, box(), '#8a909b', [0, 2.85, -0.62], [0.08, 0.6, 0.08]);
+  add(g, box(), '#2b2f36', [0, 3.4, -0.62], [1.7, 0.95, 0.08]);
+  add(g, box(), '#f4f5f7', [0, 3.4, -0.56], [1.56, 0.82, 0.02]);
+  for (const [i, color] of ['#ef4444', '#f59e0b', '#22c55e', '#3b82f6'].entries())
+    add(g, box(), color, [-0.45 + i * 0.3, 3.13 + i * 0.08, -0.54], [0.18, 0.2 + i * 0.16, 0.02]);
+  // reloj que ya pasó la hora y el correo que habría bastado
+  add(g, tube(1, 12), '#ffffff', [-0.95, 2.65, 0], [0.34, 0.1, 0.34], [Math.PI / 2, 0, 0]);
+  add(g, box(), '#111114', [-0.95, 2.76, 0.08], [0.05, 0.24, 0.03]);
+  add(g, box(), '#111114', [-0.86, 2.65, 0.08], [0.2, 0.05, 0.03]);
+  add(g, box(), '#fdf6e3', [0.95, 2.35, 0.2], [0.62, 0.42, 0.06], [0, 0, -0.2]);
+  add(g, cone(3), '#e0a100', [0.95, 2.42, 0.25], [0.3, 0.24, 0.03], [Math.PI, 0, -0.2]);
+}
+
+const VEHICLE_MODELS = { apache, motorcycle, cart, influencer, coffee, toilet, meeting };
 
 export function buildCharacter(avatar: Avatar): Group {
   const root = new Group();

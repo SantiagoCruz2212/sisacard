@@ -10,7 +10,7 @@ export const GLASSES_STYLES = ['none', 'round', 'square', 'sunglasses', 'monocle
 export const BEARD_STYLES = ['none', 'stubble', 'mustache', 'goatee', 'beard'] as const;
 export const ACCESSORY_STYLES = ['none', 'earring', 'necklace', 'scarf', 'bowtie', 'eyepatch', 'headphones', 'medal', 'halo', 'tie', 'flower', 'mask'] as const;
 export const PET_STYLES = ['none', 'dog', 'cat', 'rabbit', 'parrot', 'dragon', 'panda', 'owl', 'phoenix', 'bear', 'fox', 'frog', 'penguin'] as const;
-export const VEHICLES = ['apache', 'motorcycle', 'cart', 'influencer', 'coffee', 'toilet'] as const;
+export const VEHICLES = ['apache', 'motorcycle', 'cart', 'influencer', 'coffee', 'toilet', 'meeting'] as const;
 
 /** Cantidad de colores de cada paleta (los colores en sí se definen en el frontend). */
 export const PALETTE_SIZE = { hairColor: 12, skin: 8, eyeColor: 6, clothesColor: 12, hatColor: 12 } as const;
