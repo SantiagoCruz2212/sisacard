@@ -200,7 +200,7 @@ export function playDiceRoll() {
   tap(c, now + 1.05, 0.9, 900);
 }
 
-/** Motor de un vehículo mientras se mueve: aspas del helicóptero o moto acelerando. */
+/** Motor de un vehículo (al moverse o al probarlo): aspas del helicóptero o moto acelerando. */
 export function playEngine(vehicle: 'apache' | 'motorcycle', seconds: number) {
   const c = audio();
   if (!c) return;

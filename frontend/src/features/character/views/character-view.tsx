@@ -17,6 +17,8 @@ import {
   SEXES,
 } from '@/shared/models/avatar';
 import { Button } from '@/shared/ui/button';
+import { playEngine } from '@/shared/lib/sound-effects';
+import { useSoundStore } from '@/shared/lib/sound-store';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { Page } from '@/shared/ui/page';
 
@@ -33,7 +35,13 @@ export function CharacterView() {
           <p className="text-sm text-muted">{t('common.loading')}</p>
         ) : (
           <div className="grid items-start gap-6 md:grid-cols-[240px_1fr]">
-            <div className="flex flex-col items-center gap-3 rounded-xl bg-table p-4 md:sticky md:top-4">
+            {/* tocar la vista previa de un vehículo lo hace sonar */}
+            <div
+              className="flex flex-col items-center gap-3 rounded-xl bg-table p-4 md:sticky md:top-4"
+              onPointerDown={() => {
+                if (editor.vehicle && !useSoundStore.getState().muted) playEngine(editor.vehicle, 1.6);
+              }}
+            >
               <LowPolyAvatar avatar={draft} size={190} label={editor.username} motion="turntable" framing="full" />
               <span className="rounded-full bg-black/60 px-3 py-0.5 text-sm text-white">{editor.username}</span>
             </div>

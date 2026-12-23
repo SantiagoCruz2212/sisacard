@@ -1,5 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { VEHICLES, type Vehicle } from '@/shared/models/avatar';
+import { playEngine } from '@/shared/lib/sound-effects';
+import { useSoundStore } from '@/shared/lib/sound-store';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 
 interface VehiclePickerProps {
@@ -20,7 +22,10 @@ export function VehiclePicker({ value, onChange }: VehiclePickerProps) {
             key={v}
             type="button"
             aria-pressed={v === value}
-            onClick={() => onChange(v)}
+            onClick={() => {
+              if (!useSoundStore.getState().muted) playEngine(v, 1.6);
+              onChange(v);
+            }}
             className={`flex cursor-pointer flex-col items-center gap-1 rounded-xl border-2 bg-table p-3 ${
               v === value ? 'border-primary ring-2 ring-primary/40' : 'border-line'
             }`}
