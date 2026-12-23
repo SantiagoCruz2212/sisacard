@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/shared/ui/skeleton';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useProfileStats } from '@/features/profile/hooks/use-profile-stats';
@@ -23,7 +24,7 @@ export function ProfileView() {
       <div>
         <h1 className="mb-3 text-2xl font-semibold">{user?.username}</h1>
         {isLoading ? (
-          <p className="text-sm text-muted">{t('common.loading')}</p>
+          <SkeletonCards count={8} className="h-20" />
         ) : (
           <>
             <Grid>

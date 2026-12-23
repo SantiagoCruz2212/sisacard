@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/shared/ui/skeleton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lootApi, type LootState, type TradeOffer } from '@/features/loot/apis/loot-api';
@@ -85,7 +86,7 @@ export function TradesTab({ state, userId }: { state: LootState; userId: string 
 
   return (
     <div className="flex flex-col gap-3">
-      {data?.trades.map(row)}
+      {data ? data.trades.map(row) : <SkeletonRows count={2} className="h-24" />}
       <label className="text-sm">
         {t('loot.tradeWith')}{' '}
         <select

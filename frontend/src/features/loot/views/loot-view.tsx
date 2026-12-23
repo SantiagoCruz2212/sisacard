@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/shared/ui/skeleton';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CasesTab } from '@/features/loot/components/cases-tab';
@@ -32,7 +33,7 @@ export function LootView() {
         </div>
         <div key={tab} className="enter">
         {!state ? (
-          <p className="text-sm text-muted">{t('common.loading')}</p>
+          <SkeletonCards />
         ) : tab === 'cases' ? (
           <CasesTab state={state} />
         ) : tab === 'inventory' ? (

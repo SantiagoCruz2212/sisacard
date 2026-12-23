@@ -1,3 +1,4 @@
+import { Skeleton, SkeletonGroup } from '@/shared/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { StylePicker, SwatchPicker } from '@/features/character/components/option-pickers';
 import { VehiclePicker } from '@/features/character/components/vehicle-picker';
@@ -36,7 +37,14 @@ export function CharacterView() {
           <SoundToggle />
         </div>
         {editor.isLoading || !draft || !editor.sex ? (
-          <p className="text-sm text-muted">{t('common.loading')}</p>
+          <SkeletonGroup className="grid items-start gap-6 md:grid-cols-[240px_1fr]">
+            <Skeleton className="h-80" />
+            <div className="flex flex-col gap-4">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Skeleton key={i} className="h-14" />
+              ))}
+            </div>
+          </SkeletonGroup>
         ) : (
           <div className="grid items-start gap-6 md:grid-cols-[240px_1fr]">
             {/* tocar la vista previa de un vehículo lo hace sonar */}

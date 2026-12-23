@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/shared/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { lootApi } from '@/features/loot/apis/loot-api';
 import { SkinCard } from '@/features/loot/components/skin-card';
@@ -11,7 +12,8 @@ export function MarketTab({ userId, coins }: { userId: string; coins: number }) 
   const buy = useLootAction(lootApi.buyListing);
   const cancel = useLootAction(lootApi.cancelListing);
 
-  if (!data?.listings.length) return <p className="text-sm text-muted">{t('loot.emptyMarket')}</p>;
+  if (!data) return <SkeletonCards className="h-56" />;
+  if (!data.listings.length) return <p className="text-sm text-muted">{t('loot.emptyMarket')}</p>;
 
   return (
     <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">

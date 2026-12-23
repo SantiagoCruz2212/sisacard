@@ -1,3 +1,4 @@
+import { Loader } from '@/shared/ui/loader';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TableScene } from '@/features/room/components/table-scene';
@@ -17,7 +18,7 @@ import { Page, PageHeader, SplitLayout } from '@/shared/ui/page';
 export function RoomView({ children, settings }: { children?: ReactNode; settings?: ReactNode }) {
   const { t } = useTranslation();
   const { room, user, isHost, isSpectator, gameEnded, leave, start, rematch, pause, sendMessage } = useRoom();
-  if (!room) return null;
+  if (!room) return <Loader />;
   const Icon = GAME_ICON[room.game];
   // Los juegos con mapa usan todo el ancho y ya muestran a los jugadores.
   const wideMap = (room.game === 'conquest' || room.game === 'amongus') && room.status === 'playing';

@@ -1,3 +1,4 @@
+import { SkeletonCards } from '@/shared/ui/skeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useShopState } from '@/shared/hooks/use-shop-state';
@@ -123,7 +124,7 @@ export function ShopView() {
           </section>
         )}
         {isLoading || !shop ? (
-          <p className="text-sm text-muted">{t('common.loading')}</p>
+          <SkeletonCards count={12} className="h-40" />
         ) : (
           SHOP_KINDS.map((kind) => (
             <section key={kind} className="mb-5">

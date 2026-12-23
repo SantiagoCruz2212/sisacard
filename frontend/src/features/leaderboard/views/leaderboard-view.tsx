@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/shared/ui/skeleton';
 import { useTranslation } from 'react-i18next';
 import { LEADERBOARD_FILTERS, useLeaderboard } from '@/features/leaderboard/hooks/use-leaderboard';
 import { Button } from '@/shared/ui/button';
@@ -22,7 +23,7 @@ export function LeaderboardView() {
         </div>
 
         {isLoading ? (
-          <p className="text-sm text-muted">{t('common.loading')}</p>
+          <SkeletonRows count={6} />
         ) : entries.length === 0 ? (
           <p className="text-sm text-muted">{t('leaderboard.empty')}</p>
         ) : (

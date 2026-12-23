@@ -1,3 +1,4 @@
+import { SkeletonRows } from '@/shared/ui/skeleton';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useRealtimeCall } from '@/shared/hooks/use-realtime';
@@ -20,7 +21,7 @@ export function SavedGamesList() {
   const { user } = useSession();
   const call = useRealtimeCall();
   const client = useQueryClient();
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ['saved', user?.id],
     queryFn: () => http<{ games: SavedGame[] }>('/api/games/saved/me').then((r) => r.games),
     refetchInterval: 5000,
@@ -31,6 +32,7 @@ export function SavedGamesList() {
     onSettled: () => client.invalidateQueries({ queryKey: ['saved'] }),
   });
 
+  if (isLoading) return <SkeletonRows count={1} className="h-16" />;
   if (!data?.length) return null;
   return (
     <section>
