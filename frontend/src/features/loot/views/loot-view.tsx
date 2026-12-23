@@ -1,14 +1,13 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { CasesTab } from '@/features/loot/components/cases-tab';
 import { InventoryTab } from '@/features/loot/components/inventory-tab';
 import { MarketTab } from '@/features/loot/components/market-tab';
 import { TradesTab } from '@/features/loot/components/trades-tab';
 import { useLootState } from '@/features/loot/hooks/use-loot';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
 import { Page } from '@/shared/ui/page';
+import { Coins } from '@/shared/ui/coins';
 
 const TABS = ['cases', 'inventory', 'market', 'trades'] as const;
 
@@ -19,17 +18,14 @@ export function LootView() {
 
   return (
     <Page>
-      <Link to="/" className="mb-3 inline-block text-sm text-muted">
-        ← {t('common.back')}
-      </Link>
-      <Card>
+      <div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">🎁 {t('loot.title')}</h2>
-          <span className="rounded-full bg-line px-3 py-1 text-sm font-semibold">🪙 {state?.coins ?? 0}</span>
+          <h1 className="text-2xl font-semibold">{t('loot.title')}</h1>
+          <span className="rounded-full bg-hover px-3 py-1 text-sm font-semibold"><Coins value={state?.coins ?? 0} /></span>
         </div>
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="mb-5 inline-flex max-w-full flex-wrap gap-1 rounded-xl bg-hover p-1">
           {TABS.map((id) => (
-            <Button key={id} variant={tab === id ? 'primary' : 'secondary'} onClick={() => setTab(id)}>
+            <Button key={id} variant={tab === id ? 'secondary' : 'ghost'} onClick={() => setTab(id)}>
               {t(`loot.tabs.${id}`)}
             </Button>
           ))}
@@ -45,7 +41,7 @@ export function LootView() {
         ) : (
           <TradesTab state={state} userId={userId} />
         )}
-      </Card>
+      </div>
     </Page>
   );
 }

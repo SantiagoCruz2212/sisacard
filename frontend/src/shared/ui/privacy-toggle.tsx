@@ -1,3 +1,4 @@
+import { Eye, EyeOff } from 'lucide-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePrivacyStore } from '@/shared/lib/privacy-store';
@@ -24,7 +25,7 @@ export function PrivacyToggle() {
   const label = hidden ? t('privacy.show') : t('privacy.hide');
   return (
     <Button variant={hidden ? 'primary' : 'secondary'} onClick={toggle} title={label} aria-label={label} aria-pressed={hidden}>
-      {hidden ? '🙈' : '👁'}
+      {hidden ? <EyeOff size={16} /> : <Eye size={16} />}
     </Button>
   );
 }

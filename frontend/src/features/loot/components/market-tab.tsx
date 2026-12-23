@@ -3,6 +3,7 @@ import { lootApi } from '@/features/loot/apis/loot-api';
 import { SkinCard } from '@/features/loot/components/skin-card';
 import { useLootAction, useMarket } from '@/features/loot/hooks/use-loot';
 import { Button } from '@/shared/ui/button';
+import { Coins } from '@/shared/ui/coins';
 
 export function MarketTab({ userId, coins }: { userId: string; coins: number }) {
   const { t } = useTranslation();
@@ -21,7 +22,7 @@ export function MarketTab({ userId, coins }: { userId: string; coins: number }) 
             <Button onClick={() => cancel.mutate(l.id)}>{t('loot.withdraw', { price: l.price })}</Button>
           ) : (
             <Button variant="primary" disabled={coins < l.price || buy.isPending} onClick={() => buy.mutate(l.id)}>
-              🪙 {l.price}
+              <Coins value={l.price} />
             </Button>
           )}
         </SkinCard>

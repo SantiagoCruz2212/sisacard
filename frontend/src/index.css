@@ -2,15 +2,17 @@
 
 /* Tokens de diseño: fuente de verdad de color y tipografía (nunca hex sueltos en las clases). */
 @theme {
-  --color-bg: #12141c;
-  --color-card: #1c1f2b;
-  --color-line: #2b3042;
-  --color-fg: #e9ecf5;
-  --color-muted: #8d94ab;
-  --color-primary: #6c8cff;
-  --color-good: #3ecf8e;
-  --color-bad: #ff5c7a;
-  --color-bad-soft: #4a1f2b;
+  --color-bg: #f7f7f6;
+  --color-card: #ffffff;
+  --color-line: #e5e5e3;
+  --color-hover: #efefed;
+  --color-fg: #17181a;
+  --color-muted: #63666b;
+  --color-primary: #16704a;
+  --color-on-primary: #ffffff;
+  --color-good: #157a43;
+  --color-bad: #bd1f3f;
+  --color-bad-soft: #fbe9ec;
   --color-table: #1f5a3d;
   --color-table-edge: #4a301c;
   --color-paper: #f6f4ec;
@@ -25,16 +27,41 @@
   --color-uno-teal: #2ec4b6;
   --color-uno-orange: #f28c28;
   --color-uno-purple: #8b5cf6;
-  --font-sans: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-sans: 'Segoe UI Variable Text', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #101112;
+    --color-card: #18191b;
+    --color-line: #2a2c2f;
+    --color-hover: #222426;
+    --color-fg: #ececea;
+    --color-muted: #9b9ea3;
+    --color-primary: #47b785;
+    --color-on-primary: #06150e;
+    --color-good: #5ccf92;
+    --color-bad: #ff6b81;
+    --color-bad-soft: #3a1b22;
+  }
+}
+
+:root { color-scheme: light dark; }
 
 body {
   margin: 0;
   background: var(--color-bg);
   color: var(--color-fg);
   font-family: var(--font-sans);
-  color-scheme: dark;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
+
+h1, h2, h3 { text-wrap: balance; letter-spacing: -0.015em; }
+::selection { background: color-mix(in srgb, var(--color-primary) 30%, transparent); }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+input, textarea { caret-color: var(--color-primary); }
+* { scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
 
 /* Humo sobre un personaje que murió o perdió. */
 @keyframes smoke-rise {

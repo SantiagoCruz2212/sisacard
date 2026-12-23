@@ -13,7 +13,6 @@ export function OpenRooms({ rooms, onJoin }: OpenRoomsProps) {
   return (
     <Card>
       <h3 className="mb-2 text-base font-semibold">{t('lobby.openRooms')}</h3>
-      {rooms.length === 0 && <p className="text-sm text-muted">{t('lobby.noRooms')}</p>}
       {rooms.map((r) => (
         <div key={r.id} className="flex items-center justify-between gap-3 border-t border-line py-2 first:border-t-0">
           <div>

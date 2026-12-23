@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { StylePicker, SwatchPicker } from '@/features/character/components/option-pickers';
 import { VehiclePicker } from '@/features/character/components/vehicle-picker';
 import { useCharacterEditor } from '@/features/character/hooks/use-character-editor';
@@ -18,7 +17,6 @@ import {
   SEXES,
 } from '@/shared/models/avatar';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { Page } from '@/shared/ui/page';
 
@@ -29,18 +27,15 @@ export function CharacterView() {
 
   return (
     <Page>
-      <Link to="/" className="mb-3 inline-block text-sm text-muted">
-        ← {t('common.back')}
-      </Link>
-      <Card>
-        <h2 className="mb-4 text-xl font-semibold">🧑‍🎤 {t('character.title')}</h2>
+      <div>
+        <h1 className="mb-4 text-2xl font-semibold">{t('character.title')}</h1>
         {editor.isLoading || !draft || !editor.sex ? (
           <p className="text-sm text-muted">{t('common.loading')}</p>
         ) : (
           <div className="grid items-start gap-6 md:grid-cols-[240px_1fr]">
             <div className="flex flex-col items-center gap-3 rounded-xl bg-table p-4 md:sticky md:top-4">
               <LowPolyAvatar avatar={draft} size={190} label={editor.username} />
-              <span className="rounded-full bg-black/60 px-3 py-0.5 text-sm">{editor.username}</span>
+              <span className="rounded-full bg-black/60 px-3 py-0.5 text-sm text-white">{editor.username}</span>
             </div>
 
             <div>
@@ -80,14 +75,14 @@ export function CharacterView() {
                 <Button variant="primary" disabled={!editor.isDirty || editor.isSaving} onClick={editor.save}>
                   {t('character.save')}
                 </Button>
-                <Button onClick={editor.randomize}>🎲 {t('character.random')}</Button>
+                <Button onClick={editor.randomize}>{t('character.random')}</Button>
                 {editor.justSaved && <span className="text-sm text-good">{t('character.saved')}</span>}
                 {editor.error && <span className="text-sm text-bad">{editor.error}</span>}
               </div>
             </div>
           </div>
         )}
-      </Card>
+      </div>
     </Page>
   );
 }

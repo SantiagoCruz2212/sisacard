@@ -1,3 +1,4 @@
+import { Crosshair, Layers, Rocket, Spade, VenetianMask, type LucideIcon } from 'lucide-react';
 import type { GameId } from '@/shared/models/realtime';
 
-export const GAME_EMOJI: Record<GameId, string> = { impostor: '🕵️', uno: '🃏', blackjack: '♠️', roulette: '🔫', amongus: '🚀' };
+export const GAME_ICON: Record<GameId, LucideIcon> = { impostor: VenetianMask, uno: Layers, blackjack: Spade, roulette: Crosshair, amongus: Rocket };

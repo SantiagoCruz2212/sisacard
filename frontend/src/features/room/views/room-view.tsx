@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { TableScene } from '@/features/room/components/table-scene';
 import { WaitingRoom } from '@/features/room/components/waiting-room';
 import { useRoom } from '@/features/room/hooks/use-room';
-import { GAME_EMOJI } from '@/shared/utils/game-meta';
+import { GAME_ICON } from '@/shared/utils/game-meta';
 import { Button } from '@/shared/ui/button';
 import { ChatBox } from '@/shared/ui/chat-box';
 import { PrivacyToggle } from '@/shared/ui/privacy-toggle';
@@ -18,10 +18,18 @@ export function RoomView({ children, settings }: { children?: ReactNode; setting
   const { t } = useTranslation();
   const { room, user, isHost, isSpectator, gameEnded, leave, start, rematch, sendMessage } = useRoom();
   if (!room) return null;
+  const Icon = GAME_ICON[room.game];
 
   return (
     <Page>
-      <PageHeader title={`${GAME_EMOJI[room.game]} ${t('room.title', { game: t(`gameNames.${room.game}`), id: room.id })}`}>
+      <PageHeader
+        title={
+          <>
+            <Icon size={22} className="text-primary" aria-hidden />
+            {t('room.title', { game: t(`gameNames.${room.game}`), id: room.id })}
+          </>
+        }
+      >
         <PrivacyToggle />
         <SoundToggle />
         <Button onClick={leave}>{t('room.leave')}</Button>
@@ -30,7 +38,7 @@ export function RoomView({ children, settings }: { children?: ReactNode; setting
         main={
           <>
             {!(room.game === 'amongus' && room.status === 'playing') && <TableScene room={room} meId={user?.id ?? ''} />}
-            {isSpectator && <p className="rounded-lg bg-line px-3 py-2 text-sm">{t('room.spectating')}</p>}
+            {isSpectator && <p className="rounded-lg bg-hover px-3 py-2 text-sm">{t('room.spectating')}</p>}
             {children ?? (
               <>
                 <WaitingRoom room={room} isHost={isHost} onStart={start} />

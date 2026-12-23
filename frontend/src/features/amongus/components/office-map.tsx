@@ -68,7 +68,7 @@ export function OfficeMap({ view, meId, avatarOf }: OfficeMapProps) {
           >
             {avatar && <LowPolyAvatar avatar={avatar} size={30} label={p.username} />}
             <span
-              className={`mt-0.5 rounded px-1 text-[10px] leading-tight ${p.impostor ? 'bg-bad text-white' : p.id === meId ? 'bg-primary text-white' : 'bg-black/60 text-white'}`}
+              className={`mt-0.5 rounded px-1 text-[10px] leading-tight ${p.impostor ? 'bg-bad text-white' : p.id === meId ? 'bg-primary text-on-primary' : 'bg-black/60 text-white'}`}
             >
               {p.username}
               {p.working ? ' ⚙️' : ''}

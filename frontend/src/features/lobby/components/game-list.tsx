@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import type { GameId } from '@/shared/models/realtime';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
+import { GAME_ICON } from '@/shared/utils/game-meta';
 
 export function GameList({ onCreateRoom }: { onCreateRoom: (game: GameId) => void }) {
   const { t } = useTranslation();
@@ -13,19 +13,23 @@ export function GameList({ onCreateRoom }: { onCreateRoom: (game: GameId) => voi
     { id: 'amongus', name: t('lobby.amongusName'), description: t('lobby.amongusDesc') },
   ] as const;
   return (
-    <Card>
-      <h3 className="mb-2 text-base font-semibold">{t('lobby.games')}</h3>
-      {games.map((g) => (
-        <div key={g.id} className="flex items-center justify-between gap-3 border-t border-line py-2 first:border-t-0">
-          <div>
-            <b>{g.name}</b>
-            <p className="text-sm text-muted">{g.description}</p>
-          </div>
-          <Button variant="primary" onClick={() => onCreateRoom(g.id)}>
-            {t('lobby.createRoom')}
-          </Button>
-        </div>
-      ))}
-    </Card>
+    <section>
+      <h2 className="mb-3 text-lg font-semibold">{t('lobby.games')}</h2>
+      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+        {games.map((g) => {
+          const Icon = GAME_ICON[g.id];
+          return (
+            <div key={g.id} className="flex items-center gap-4 px-5 py-4">
+              <Icon size={22} className="shrink-0 text-primary" aria-hidden />
+              <div className="min-w-0 flex-1">
+                <b className="font-semibold">{g.name}</b>
+                <p className="max-w-[60ch] text-sm text-muted">{g.description}</p>
+              </div>
+              <Button onClick={() => onCreateRoom(g.id)}>{t('lobby.createRoom')}</Button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

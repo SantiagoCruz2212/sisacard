@@ -36,12 +36,12 @@ describe('guía de cartas', () => {
 
   it('muestra solo las secciones de la baraja elegida', () => {
     expect(titles(base)).toEqual(['Baraja']);
-    expect(titles({ ...base, infinity: true })).toEqual(['Baraja', '♾️ Cartas Infinity']);
-    expect(titles({ ...base, flip: true })).toEqual(['☀️ Lado claro', '🌑 Lado oscuro']);
+    expect(titles({ ...base, infinity: true })).toEqual(['Baraja', 'Cartas Infinity']);
+    expect(titles({ ...base, flip: true })).toEqual(['Lado claro', 'Lado oscuro']);
     expect(titles({ ...base, flip: true, infinity: true })).toEqual([
-      '☀️ Lado claro',
-      '🌑 Lado oscuro',
-      '♾️ Cartas Infinity (en los dos lados)',
+      'Lado claro',
+      'Lado oscuro',
+      'Cartas Infinity (en los dos lados)',
     ]);
   });
 

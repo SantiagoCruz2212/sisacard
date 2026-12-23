@@ -36,7 +36,7 @@ export function CredentialsForm({
     <div className="grid min-h-screen place-items-center p-4">
       <Card className="w-full max-w-[340px]">
         <form onSubmit={onSubmit} noValidate>
-          <h1 className="mb-2 text-[22px] font-semibold">🃏 {t('common.appName')}</h1>
+          <h1 className="mb-1 text-2xl font-semibold">{t('common.appName')}</h1>
           <p className="mb-4 text-sm text-muted">{subtitle}</p>
           <Input
             label={t('auth.username')}

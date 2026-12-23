@@ -21,8 +21,8 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
     return (
       <div className="grid min-h-screen place-items-center p-4 text-center">
         <div>
-          <p className="mb-3">😵 Algo salió mal / Something went wrong</p>
-          <button className="rounded-lg bg-primary px-4 py-2 text-white" onClick={() => location.reload()}>
+          <p className="mb-3">Algo salió mal / Something went wrong</p>
+          <button className="rounded-lg bg-primary px-4 py-2 text-on-primary" onClick={() => location.reload()}>
             Reload
           </button>
         </div>

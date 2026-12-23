@@ -14,7 +14,7 @@ export function Toast() {
   return (
     <div
       role="alert"
-      className="fixed bottom-5 left-1/2 z-10 -translate-x-1/2 rounded-lg border border-line bg-black px-4 py-2.5"
+      className="fixed bottom-5 left-1/2 z-10 -translate-x-1/2 rounded-lg bg-fg px-4 py-2.5 text-sm text-bg shadow-lg"
     >
       {message}
     </div>

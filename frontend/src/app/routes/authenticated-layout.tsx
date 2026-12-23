@@ -4,6 +4,7 @@ import { useConnected, useCurrentRoom } from '@/shared/hooks/use-realtime';
 import { useSession } from '@/shared/hooks/use-session';
 import { installAudioUnlock } from '@/shared/lib/sound-effects';
 import { connectRealtime, disconnectRealtime } from '@/shared/lib/realtime/socket-client';
+import { AppHeader } from '@/app/routes/app-header';
 import { ConnectionBanner } from '@/shared/ui/feedback';
 
 /** Mantiene el WebSocket abierto mientras haya sesión y lleva a la sala cuando el jugador entra a una. */
@@ -31,6 +32,7 @@ export function AuthenticatedLayout() {
   return (
     <>
       <ConnectionBanner connected={connected} />
+      {pathname !== '/room' && <AppHeader />}
       <Outlet />
     </>
   );

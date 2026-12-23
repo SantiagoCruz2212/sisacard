@@ -1,8 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { LEADERBOARD_FILTERS, useLeaderboard } from '@/features/leaderboard/hooks/use-leaderboard';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
 import { Page } from '@/shared/ui/page';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
@@ -13,11 +11,8 @@ export function LeaderboardView() {
 
   return (
     <Page>
-      <Link to="/" className="mb-3 inline-block text-sm text-muted">
-        ← {t('common.back')}
-      </Link>
-      <Card>
-        <h2 className="mb-3 text-xl font-semibold">🏆 {t('leaderboard.title')}</h2>
+      <div>
+        <h1 className="mb-3 text-2xl font-semibold">{t('leaderboard.title')}</h1>
         <div className="mb-3 flex gap-2">
           {LEADERBOARD_FILTERS.map((f) => (
             <Button key={f} variant={filter === f ? 'primary' : 'secondary'} onClick={() => setFilter(f)}>
@@ -55,7 +50,7 @@ export function LeaderboardView() {
           </table>
         )}
         <p className="mt-3 text-xs text-muted">{t('leaderboard.rule')}</p>
-      </Card>
+      </div>
     </Page>
   );
 }

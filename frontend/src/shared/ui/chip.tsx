@@ -1,9 +1,9 @@
 import type { HTMLAttributes } from 'react';
 
 const variants = {
-  default: 'bg-line',
-  turn: 'bg-primary text-white',
-  off: 'bg-line opacity-40 line-through',
+  default: 'bg-hover',
+  turn: 'bg-primary text-on-primary',
+  off: 'bg-hover opacity-40 line-through',
 } as const;
 
 interface ChipProps extends HTMLAttributes<HTMLSpanElement> {

@@ -1,13 +1,13 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
 export function Page({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`mx-auto max-w-[1100px] p-4 ${className}`} {...props} />;
+  return <main className={`mx-auto max-w-5xl px-4 py-6 ${className}`} {...props} />;
 }
 
-export function PageHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <header className="mb-4 flex items-center justify-between">
-      <h1 className="text-[22px] font-semibold">{title}</h1>
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="flex items-center gap-2.5 text-2xl font-semibold">{title}</h1>
       <div className="flex items-center gap-2">{children}</div>
     </header>
   );
@@ -16,8 +16,8 @@ export function PageHeader({ title, children }: { title: string; children?: Reac
 /** Contenido principal + columna lateral (chat). Una sola columna en pantallas chicas. */
 export function SplitLayout({ main, side }: { main: ReactNode; side: ReactNode }) {
   return (
-    <div className="grid items-start gap-4 md:grid-cols-[1fr_360px]">
-      <div className="flex flex-col gap-4">{main}</div>
+    <div className="grid items-start gap-6 md:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="flex min-w-0 flex-col gap-6">{main}</div>
       {side}
     </div>
   );

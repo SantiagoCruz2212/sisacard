@@ -21,7 +21,7 @@ export function TableCenter({ view, meId, seconds, onDraw, onPass }: TableCenter
   return (
     <div
       className={`mb-4 flex flex-wrap items-center justify-center gap-5 rounded-xl p-4 ${
-        view.side === 'dark' ? 'bg-black/60 ring-1 ring-uno-purple/50' : 'bg-bg'
+        view.side === 'dark' ? 'bg-zinc-900 text-white ring-1 ring-uno-purple/50' : 'bg-bg'
       }`}
     >
       <div className="text-center">

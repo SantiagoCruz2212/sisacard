@@ -6,6 +6,7 @@ import { useInventoryOf, useLootAction, useTradeBoard } from '@/features/loot/ho
 import type { LootItem } from '@/shared/models/loot';
 import { Button } from '@/shared/ui/button';
 import { Input } from '@/shared/ui/input';
+import { Coins } from '@/shared/ui/coins';
 
 const toggle = (list: string[], id: string) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
 
@@ -57,7 +58,7 @@ export function TradesTab({ state, userId }: { state: LootState; userId: string 
     <div className="min-w-0 flex-1">
       <span className="text-xs text-muted">{label}</span>
       <div className="grid grid-cols-2 gap-2">{items.map((i) => <SkinCard key={i.id} item={i} />)}</div>
-      {coins > 0 && <p className="text-sm">🪙 {coins}</p>}
+      {coins > 0 && <p className="text-sm"><Coins value={coins} /></p>}
     </div>
   );
 

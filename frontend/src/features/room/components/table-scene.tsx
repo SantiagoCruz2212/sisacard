@@ -68,7 +68,7 @@ function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, f
           <LowPolyAvatar avatar={player.avatar} size={size} label={player.username} />
           {skin && <SkinArt skinId={skin.skinId} wear={skin.wear} seed={skin.seed} className="absolute -right-4 bottom-1 w-10 drop-shadow" />}
         </div>
-        <div className="-mt-1 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs">
+        <div className="-mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-card px-2 py-0.5 text-xs">
           {player.id === hostId && <span>👑</span>}
           <span className={`${player.id === meId ? 'font-semibold text-good' : ''} ${player.connected ? '' : 'line-through'}`}>{player.username}</span>
           {label && <span className="text-primary">{label}</span>}

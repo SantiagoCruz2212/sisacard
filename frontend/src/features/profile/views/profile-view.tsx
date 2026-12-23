@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { useProfileStats } from '@/features/profile/hooks/use-profile-stats';
-import { Card } from '@/shared/ui/card';
 import { Page } from '@/shared/ui/page';
 
 const Stat = ({ value, label }: { value: ReactNode; label: string }) => (
@@ -22,11 +20,8 @@ export function ProfileView() {
 
   return (
     <Page>
-      <Link to="/" className="mb-3 inline-block text-sm text-muted">
-        ← {t('common.back')}
-      </Link>
-      <Card>
-        <h2 className="mb-3 text-xl font-semibold">👤 {user?.username}</h2>
+      <div>
+        <h1 className="mb-3 text-2xl font-semibold">{user?.username}</h1>
         {isLoading ? (
           <p className="text-sm text-muted">{t('common.loading')}</p>
         ) : (
@@ -35,7 +30,7 @@ export function ProfileView() {
               <Stat value={totalPoints} label={t('profile.totalPoints')} />
             </Grid>
 
-            <h3 className="mt-4 mb-2 text-base font-semibold">🕵️ {t('profile.title')}</h3>
+            <h3 className="mt-4 mb-2 text-base font-semibold">{t('profile.title')}</h3>
             {impostor.hasPlayed ? (
               <Grid>
                 <Stat value={impostor.played} label={t('profile.games')} />
@@ -48,7 +43,7 @@ export function ProfileView() {
               <p className="text-sm text-muted">{t('profile.noGames')}</p>
             )}
 
-            <h3 className="mt-4 mb-2 text-base font-semibold">🃏 {t('profile.unoTitle')}</h3>
+            <h3 className="mt-4 mb-2 text-base font-semibold">{t('profile.unoTitle')}</h3>
             {uno.hasPlayed ? (
               <Grid>
                 <Stat value={uno.played} label={t('profile.games')} />
@@ -59,7 +54,7 @@ export function ProfileView() {
               <p className="text-sm text-muted">{t('profile.unoNoGames')}</p>
             )}
 
-            <h3 className="mt-4 mb-2 text-base font-semibold">♠️ {t('profile.blackjackTitle')}</h3>
+            <h3 className="mt-4 mb-2 text-base font-semibold">{t('profile.blackjackTitle')}</h3>
             {blackjack.hasPlayed ? (
               <Grid>
                 <Stat value={blackjack.played} label={t('profile.games')} />
@@ -71,7 +66,7 @@ export function ProfileView() {
             )}
           </>
         )}
-      </Card>
+      </div>
     </Page>
   );
 }

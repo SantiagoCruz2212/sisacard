@@ -12,7 +12,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   const field = (
     <input
       ref={ref}
-      className={`w-full rounded-lg border border-line bg-bg px-3 py-2.5 text-[15px] text-fg outline-none focus:border-primary ${className}`}
+      className={`w-full min-h-10 rounded-lg border border-line bg-card px-3 text-[15px] text-fg placeholder:text-muted focus:border-primary ${className}`}
       {...props}
     />
   );

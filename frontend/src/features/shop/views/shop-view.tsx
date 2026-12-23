@@ -1,15 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { useShopState } from '@/shared/hooks/use-shop-state';
 import { http } from '@/shared/lib/http';
 import { buyBattlePass, buyShopItem } from '@/shared/lib/shop-api';
 import { DEFAULT_HUMAN, type Avatar } from '@/shared/models/avatar';
 import { isHuman, SHOP_KINDS, withItem, type ShopItem } from '@/shared/models/shop';
 import { Button } from '@/shared/ui/button';
-import { Card } from '@/shared/ui/card';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { Page } from '@/shared/ui/page';
+import { Coins } from '@/shared/ui/coins';
 
 /** Tienda de objetos: se pagan con las monedas que se ganan jugando. */
 export function ShopView() {
@@ -37,21 +36,18 @@ export function ShopView() {
 
   return (
     <Page>
-      <Link to="/" className="mb-3 inline-block text-sm text-muted">
-        ← {t('common.back')}
-      </Link>
-      <Card>
+      <div>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xl font-semibold">🛒 {t('shop.title')}</h2>
-          <span className="rounded-full bg-line px-3 py-1 text-sm font-semibold">🪙 {t('shop.coins', { count: shop?.coins ?? 0 })}</span>
+          <h1 className="text-2xl font-semibold">{t('shop.title')}</h1>
+          <span className="rounded-full bg-hover px-3 py-1 text-sm font-semibold">{t('shop.coins', { count: shop?.coins ?? 0 })}</span>
         </div>
         <p className="mb-4 text-sm text-muted">{t('shop.help')}</p>
         {shop && (
           <section className="mb-6 rounded-xl border border-primary/40 p-3">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold">🎖️ {t('shop.pass.title')}</h3>
+              <h3 className="text-base font-semibold">{t('shop.pass.title')}</h3>
               {shop.pass.owned ? (
-                <span className="text-sm text-good">✔ {t('shop.pass.owned')}</span>
+                <span className="text-sm text-good">{t('shop.pass.owned')}</span>
               ) : (
                 <Button variant="primary" disabled={shop.coins < shop.pass.price || buyPass.isPending} onClick={() => buyPass.mutate()}>
                   {t('shop.pass.buy', { price: shop.pass.price })}
@@ -77,7 +73,7 @@ export function ShopView() {
                   </div>
                   <b className="text-sm">{(t as (key: string) => string)(`character.styles.${tier.kind}.${tier.value}`)}</b>
                   <span className={`text-xs ${tier.unlocked ? 'text-good' : 'text-muted'}`}>
-                    {tier.unlocked ? `✔ ${t('shop.pass.unlocked')}` : shop.pass.owned ? `🔒 ${t('shop.pass.lockedLevel', { tier: tier.tier })}` : `🔒 ${t('shop.pass.lockedPass')}`}
+                    {tier.unlocked ? `${t('shop.pass.unlocked')}` : shop.pass.owned ? `${t('shop.pass.lockedLevel', { tier: tier.tier })}` : `${t('shop.pass.lockedPass')}`}
                   </span>
                 </div>
               ))}
@@ -104,10 +100,10 @@ export function ShopView() {
                         </div>
                         <b className="text-sm">{(t as (key: string) => string)(`character.styles.${kind}.${item.value}`)}</b>
                         {have ? (
-                          <span className="text-sm text-good">✔ {t('shop.owned')}</span>
+                          <span className="text-sm text-good">{t('shop.owned')}</span>
                         ) : (
                           <Button variant="primary" disabled={!afford || buy.isPending} onClick={() => buy.mutate(item.id)}>
-                            🪙 {item.price}
+                            <Coins value={item.price} />
                           </Button>
                         )}
                         {!have && !afford && <span className="text-xs text-muted">{t('shop.notEnough')}</span>}
@@ -119,7 +115,7 @@ export function ShopView() {
           ))
         )}
         {buy.error && <p className="text-sm text-bad">{buy.error.message}</p>}
-      </Card>
+      </div>
     </Page>
   );
 }
