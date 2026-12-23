@@ -16,12 +16,15 @@ import { Page, PageHeader, SplitLayout } from '@/shared/ui/page';
  */
 export function RoomView({ children, settings }: { children?: ReactNode; settings?: ReactNode }) {
   const { t } = useTranslation();
-  const { room, user, isHost, isSpectator, gameEnded, leave, start, rematch, sendMessage } = useRoom();
+  const { room, user, isHost, isSpectator, gameEnded, leave, start, rematch, pause, sendMessage } = useRoom();
   if (!room) return null;
   const Icon = GAME_ICON[room.game];
+  // El mapa del mundo necesita todo el ancho y ya muestra a los jugadores.
+  const wideMap = room.game === 'conquest' && room.status === 'playing';
+  const fullScreen = wideMap || (room.game === 'amongus' && room.status === 'playing');
 
   return (
-    <Page>
+    <Page className={wideMap ? 'max-w-7xl' : ''}>
       <PageHeader
         title={
           <>
@@ -32,15 +35,21 @@ export function RoomView({ children, settings }: { children?: ReactNode; setting
       >
         <PrivacyToggle />
         <SoundToggle />
+        {room.pausable && room.status === 'playing' && !isSpectator && !gameEnded && <Button onClick={pause}>{t('saved.pause')}</Button>}
         <Button onClick={leave}>{t('room.leave')}</Button>
       </PageHeader>
       <SplitLayout
         main={
           <>
-            {!(room.game === 'amongus' && room.status === 'playing') && <TableScene room={room} meId={user?.id ?? ''} />}
+            {!fullScreen && <TableScene room={room} meId={user?.id ?? ''} />}
             {isSpectator && <p className="rounded-lg bg-hover px-3 py-2 text-sm">{t('room.spectating')}</p>}
             {children ?? (
               <>
+                {room.resuming && (
+                  <p className="rounded-lg bg-hover px-3 py-2 text-sm">
+                    {t('saved.resuming', { names: room.resuming.map((p) => `${p.username}${p.connected ? '' : ` (${t('saved.away')})`}`).join(', ') })}
+                  </p>
+                )}
                 <WaitingRoom room={room} isHost={isHost} onStart={start} />
                 {settings}
               </>

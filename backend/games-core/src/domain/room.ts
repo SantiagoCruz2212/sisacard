@@ -15,6 +15,12 @@ export class Room {
   /** Opciones del juego (p. ej. reglas de la casa del UNO). Las cambia el anfitrión mientras se espera. */
   settings: GameSettings;
 
+  /** Juegos pausables: participantes de la partida (pueden volver como jugadores aunque ya haya empezado). */
+  seats: Player[] | null = null;
+  savedId: string | null = null;
+  /** Estado guardado que se va a retomar al empezar. */
+  resume: unknown = null;
+
   constructor(
     readonly id: string,
     host: Player,
@@ -51,6 +57,10 @@ export class Room {
 
   join(player: Player) {
     if (this.has(player.id)) return;
+    if (this.status === 'playing' && this.seats?.some((p) => p.id === player.id)) {
+      this.players.push(player);
+      return;
+    }
     if (this.status === 'playing') {
       if (this.spectators.length >= Room.MAX_SPECTATORS) throw new DomainError('Hay demasiados espectadores');
       this.spectators.push(player);
@@ -91,9 +101,16 @@ export class Room {
     this.assertHost(userId);
     if (this.status !== 'waiting') throw new DomainError('La partida ya empezó');
     this.players = this.players.filter((p) => isOnline(p.id));
+    if (this.resume) {
+      // Al retomar, quien no participaba mira; los ausentes conservan su puesto.
+      const seated = (p: Player) => this.seats!.some((x) => x.id === p.id);
+      this.spectators.push(...this.players.filter((p) => !seated(p)));
+      this.players = this.players.filter(seated);
+    }
     if (this.players.length < this.minPlayers)
       throw new DomainError(`Se necesitan al menos ${this.minPlayers} jugadores conectados`);
-    this.match = createMatch([...this.players]);
+    this.match = createMatch(this.resume ? [...this.seats!] : [...this.players]);
+    if (this.definition.restore) this.seats ??= [...this.players];
     this.status = 'playing';
     this.match.start();
   }
@@ -103,6 +120,9 @@ export class Room {
     if (!this.match?.isFinished()) throw new DomainError('La partida no ha terminado');
     this.match.destroy();
     this.match = null;
+    this.seats = null;
+    this.savedId = null;
+    this.resume = null;
     this.status = 'waiting';
     this.players = this.players.filter((p) => isOnline(p.id));
     // Los espectadores conectados pasan a ser jugadores de la siguiente partida (si hay cupo).

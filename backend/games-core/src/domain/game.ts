@@ -1,6 +1,6 @@
 import type { Player, Scheduler } from './shared.js';
 
-export type GameId = 'impostor' | 'uno' | 'blackjack' | 'roulette' | 'amongus';
+export type GameId = 'impostor' | 'uno' | 'blackjack' | 'roulette' | 'amongus' | 'conquest';
 
 /** Posición final de un jugador. Los empates comparten posición (1, 1, 3…). */
 export interface PlayerResult {
@@ -25,6 +25,10 @@ export interface GameAction {
   number?: unknown;
   /** UNO: cartas elegidas para descartar (/2 y -1). */
   cardIds?: unknown;
+  /** Conquista: territorios de origen y destino, y atacar hasta ganar o quedarse sin tropas. */
+  from?: unknown;
+  to?: unknown;
+  all?: unknown;
   /** Dirección de movimiento (-1..1) para los juegos en tiempo real. */
   dx?: unknown;
   dy?: unknown;
@@ -50,6 +54,8 @@ export interface GameMatch {
   playerLeft(userId: string): void;
   isFinished(): boolean;
   view(userId: string): { type: GameId };
+  /** Solo los juegos que se pueden pausar y retomar. */
+  serialize?(): unknown;
 }
 
 export interface GameDefinition {
@@ -61,6 +67,8 @@ export interface GameDefinition {
   /** Valida y normaliza lo que manda el cliente. */
   parseSettings?: (raw: unknown) => GameSettings;
   create(players: Player[], ctx: MatchContext, settings?: GameSettings): GameMatch;
+  /** Reconstruye una partida guardada. */
+  restore?(players: Player[], ctx: MatchContext, state: unknown): GameMatch;
 }
 
 export type GameSettings = Record<string, unknown>;

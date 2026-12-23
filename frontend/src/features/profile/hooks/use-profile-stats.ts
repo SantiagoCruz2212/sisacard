@@ -14,7 +14,7 @@ export function useProfileStats() {
   const impostor = query.data?.impostor ?? {};
   const uno = query.data?.uno ?? {};
   const blackjack = query.data?.blackjack ?? {};
-  const extraPoints = (query.data?.roulette?.points ?? 0) + (query.data?.amongus?.points ?? 0);
+  const extraPoints = (query.data?.roulette?.points ?? 0) + (query.data?.conquest?.points ?? 0) + (query.data?.amongus?.points ?? 0);
 
   return {
     user,

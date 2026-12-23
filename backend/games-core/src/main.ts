@@ -8,6 +8,9 @@ import {
   BuyBattlePass,
   BuyCombo,
   SpinSlots,
+  PauseGame,
+  ResumeGame,
+  SavedGames,
   BuyItem,
   CreateRoom,
   GetAvatar,
@@ -41,6 +44,7 @@ import { SocketIoNotifier, registerSocketHandlers } from './infrastructure/socke
 import { SqliteAvatarDirectory } from './infrastructure/sqlite-avatar-directory.js';
 import { LootService } from './application/loot-use-cases.js';
 import { SqliteLootRepository } from './infrastructure/sqlite-loot-repository.js';
+import { SqliteSavedMatches } from './infrastructure/sqlite-saved-matches.js';
 import { SqliteWalletRepository } from './infrastructure/sqlite-wallet-repository.js';
 import { SqliteStatsRepository } from './infrastructure/sqlite-stats-repository.js';
 
@@ -60,6 +64,7 @@ const history = new InMemoryChatHistory();
 const gameVotes = new InMemoryGameVoteRepository();
 const stats = new SqliteStatsRepository(`${dataDir.replace(/[\\/]+$/, '')}/games.db`);
 const avatars = new SqliteAvatarDirectory(`${dataDir.replace(/[\\/]+$/, '')}/games.db`);
+const saved = new SqliteSavedMatches(`${dataDir.replace(/[\\/]+$/, '')}/games.db`);
 const wallet = new SqliteWalletRepository(`${dataDir.replace(/[\\/]+$/, '')}/games.db`);
 const bus = new InProcessEventBus();
 const scheduler = new SystemScheduler();
@@ -84,12 +89,14 @@ registerSocketHandlers(
     createRoom,
     joinRoom,
     leaveRoom,
-    startGame: new StartGame(rooms, presence, scheduler, speed, bus, publisher),
+    startGame: new StartGame(rooms, presence, scheduler, speed, bus, publisher, saved),
     rematchRoom: new RematchRoom(rooms, presence, publisher),
     updateSettings: new UpdateRoomSettings(rooms, publisher),
-    performAction: new PerformGameAction(rooms, publisher),
+    performAction: new PerformGameAction(rooms, publisher, saved),
     sendRoomMessage: new SendRoomMessage(rooms, scheduler, publisher),
     sendLobbyMessage: new SendLobbyMessage(history, scheduler, notifier),
+    pauseGame: new PauseGame(rooms, saved, closer),
+    resumeGame: new ResumeGame(rooms, saved, publisher),
     startVote: new StartGameVote(gameVotes, rooms, scheduler, speed, votePublisher, closeVote),
     castVote: new CastGameVote(gameVotes, rooms, presence, votePublisher, closeVote),
   },
@@ -107,6 +114,7 @@ const httpApp = createHttpApp({
   buyPass: new BuyBattlePass(wallet),
   buyCombo: new BuyCombo(wallet),
   spinSlots: new SpinSlots(wallet),
+  savedGames: new SavedGames(saved, rooms),
   loot: new LootService(new SqliteLootRepository(`${dataDir.replace(/[\\/]+$/, '')}/games.db`), wallet),
   gatewaySecret,
 });

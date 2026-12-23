@@ -18,6 +18,7 @@ export function useRoom() {
     leave: useCallback(() => call('room:leave'), [call]),
     start: useCallback(() => call('room:start'), [call]),
     rematch: useCallback(() => call('room:rematch'), [call]),
+    pause: useCallback(() => call('room:pause'), [call]),
     sendMessage: useCallback((text: string) => call('room:chat', { text }), [call]),
   };
 }

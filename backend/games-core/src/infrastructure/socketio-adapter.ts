@@ -1,3 +1,4 @@
+import type { PauseGame, ResumeGame } from '../application/use-cases.js';
 import type { Server } from 'socket.io';
 import { identityFromHeaders } from '@sisacard/contracts';
 import type { RealtimeNotifier } from '../application/ports.js';
@@ -43,6 +44,8 @@ export interface UseCases {
   sendRoomMessage: SendRoomMessage;
   sendLobbyMessage: SendLobbyMessage;
   startVote: StartGameVote;
+  pauseGame: PauseGame;
+  resumeGame: ResumeGame;
   castVote: CastGameVote;
 }
 
@@ -79,6 +82,8 @@ export function registerSocketHandlers(io: Server, uc: UseCases, gatewaySecret: 
     on('room:chat', ({ text }) => uc.sendRoomMessage.execute(user, text));
     on('room:start', () => uc.startGame.execute(user.id));
     on('room:rematch', () => uc.rematchRoom.execute(user.id));
+    on('room:pause', () => uc.pauseGame.execute(user.id));
+    on('room:resume', ({ savedId }) => uc.resumeGame.execute(user, savedId));
     on('room:settings', ({ settings }) => uc.updateSettings.execute(user.id, settings));
     on('vote:start', () => uc.startVote.execute(user));
     on('vote:cast', ({ game }) => uc.castVote.execute(user, game));

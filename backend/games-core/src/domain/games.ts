@@ -1,6 +1,7 @@
 import type { GameDefinition, GameId } from './game.js';
 import { ImpostorGame, scaleTimings } from './impostor/impostor-game.js';
 import { BlackjackGame } from './blackjack/blackjack-game.js';
+import { ConquestGame, type ConquestState } from './conquest/conquest-game.js';
 import { AmongUsGame } from './amongus/amongus-game.js';
 import { RouletteGame } from './roulette/roulette-game.js';
 import { UnoGame } from './uno/uno-game.js';
@@ -54,6 +55,13 @@ export const GAMES: Record<GameId, GameDefinition> = {
     minPlayers: 4,
     maxPlayers: 10,
     create: (players, ctx) => new AmongUsGame(players, ctx),
+  },
+  conquest: {
+    id: 'conquest',
+    minPlayers: 2,
+    maxPlayers: 6,
+    create: (players, ctx) => new ConquestGame(players, ctx),
+    restore: (players, ctx, state) => new ConquestGame(players, ctx, state as ConquestState),
   },
 };
 

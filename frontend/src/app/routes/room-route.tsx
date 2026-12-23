@@ -1,4 +1,5 @@
 import { AmongUsView } from '@/features/amongus/views/amongus-view';
+import { ConquestView } from '@/features/conquest/views/conquest-view';
 import { BlackjackView } from '@/features/blackjack/views/blackjack-view';
 import { ImpostorView } from '@/features/impostor/views/impostor-view';
 import { RoomView } from '@/features/room/views/room-view';
@@ -20,6 +21,8 @@ export function RoomRoute() {
         <BlackjackView />
       ) : room?.play?.type === 'roulette' ? (
         <RouletteView />
+      ) : room?.play?.type === 'conquest' ? (
+        <ConquestView />
       ) : room?.play?.type === 'amongus' ? (
         <AmongUsView />
       ) : null}

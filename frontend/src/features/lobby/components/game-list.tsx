@@ -11,6 +11,7 @@ export function GameList({ onCreateRoom }: { onCreateRoom: (game: GameId) => voi
     { id: 'blackjack', name: t('lobby.blackjackName'), description: t('lobby.blackjackDesc') },
     { id: 'roulette', name: t('lobby.rouletteName'), description: t('lobby.rouletteDesc') },
     { id: 'amongus', name: t('lobby.amongusName'), description: t('lobby.amongusDesc') },
+    { id: 'conquest', name: t('lobby.conquestName'), description: t('lobby.conquestDesc') },
   ] as const;
   return (
     <section>

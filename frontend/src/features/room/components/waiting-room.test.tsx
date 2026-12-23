@@ -17,6 +17,8 @@ const room = (players: number): RoomState => ({
   settings: {},
   chat: [],
   play: null,
+  pausable: false,
+  resuming: null,
   spectators: [],
   players: Array.from({ length: players }, (_, i) => ({ id: `u${i}`, username: `jugador${i}`, connected: true, avatar })),
 });

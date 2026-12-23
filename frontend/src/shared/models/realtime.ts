@@ -18,7 +18,7 @@ export interface LobbyState {
   rooms: { id: string; game: GameId; host: string; players: number; spectators: number; max: number; status: 'waiting' | 'playing' }[];
 }
 
-export type GameId = 'impostor' | 'uno' | 'blackjack' | 'roulette' | 'amongus';
+export type GameId = 'impostor' | 'uno' | 'blackjack' | 'roulette' | 'amongus' | 'conquest';
 
 export interface PlaceResult {
   userId: string;
@@ -314,7 +314,29 @@ export interface LeaderboardEntry {
   wins: number;
 }
 
+export interface ConquestView {
+  type: 'conquest';
+  phase: 'reinforce' | 'attack' | 'occupy' | 'fortify' | 'ended';
+  round: number;
+  turnId: string | null;
+  canSkip: boolean;
+  players: { id: string; username: string; out: boolean; cards: number; territories: number; armies: number; connected: boolean }[];
+  owner: Record<string, number>;
+  armies: Record<string, number>;
+  reinforcements: number;
+  occupy: { from: string; to: string; min: number; max: number } | null;
+  tradeValue: number;
+  dice: { from: string; to: string; attacker: number[]; defender: number[] } | null;
+  log: { kind: 'turn' | 'conquer' | 'eliminated' | 'trade' | 'skip' | 'win'; by: string; territory?: string; target?: string; amount?: number }[];
+  neighbors: Record<string, string[]>;
+  winnerId: string | null;
+}
+
 export interface RoomState {
+  /** Juegos que se pueden pausar y retomar. */
+  pausable: boolean;
+  /** Sala que está retomando una partida guardada: quiénes participaban. */
+  resuming: (AppUser & { connected: boolean })[] | null;
   id: string;
   game: GameId;
   hostId: string;
@@ -327,7 +349,7 @@ export interface RoomState {
   /** Quienes miran con la partida en curso. */
   spectators: (AppUser & { connected: boolean; avatar: Avatar })[];
   chat: ChatMessage[];
-  play: ImpostorView | UnoView | BlackjackView | RouletteView | AmongUsView | null;
+  play: ImpostorView | UnoView | BlackjackView | RouletteView | AmongUsView | ConquestView | null;
 }
 
 export type PlayerStats = Record<string, Record<string, number>>;

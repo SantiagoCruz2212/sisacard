@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameList } from '@/features/lobby/components/game-list';
 import { OnlineUsers } from '@/features/lobby/components/online-users';
+import { SavedGamesList } from '@/features/lobby/components/saved-games';
 import { OpenRooms } from '@/features/lobby/components/open-rooms';
 import { useLobby } from '@/features/lobby/hooks/use-lobby';
 import { ChatBox } from '@/shared/ui/chat-box';
@@ -19,6 +20,7 @@ export function LobbyView({ children }: { children?: ReactNode }) {
         main={
           <>
             {lobby.rooms.length > 0 && <OpenRooms rooms={lobby.rooms} onJoin={joinRoom} />}
+            <SavedGamesList />
             <GameList onCreateRoom={createRoom} />
             {children}
           </>

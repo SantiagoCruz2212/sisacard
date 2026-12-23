@@ -40,6 +40,22 @@ export interface AvatarDirectory {
   set(userId: string, avatar: Avatar): void;
 }
 
+/** Partida pausada o en curso, guardada para retomarla (incluso tras reiniciar el servidor). */
+export interface SavedMatch {
+  id: string;
+  game: string;
+  players: Player[];
+  state: unknown;
+  updatedAt: string;
+}
+
+export interface SavedMatchRepository {
+  save(match: SavedMatch): void;
+  get(id: string): SavedMatch | undefined;
+  listFor(userId: string): SavedMatch[];
+  delete(id: string): void;
+}
+
 export interface ChatHistory {
   append(message: ChatMessage): void;
   recent(): ChatMessage[];

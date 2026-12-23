@@ -1,6 +1,7 @@
+import type { MatchContext } from '../domain/game.js';
 import { multiplierOf, SLOT_BETS, spinReels } from '../domain/slots.js';
 import { COMBO_DISCOUNT, DAILY_DISCOUNT, dealEndsAt, dealIndex, discounted } from '../domain/deals.js';
-import { randomBytes } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import type { GameAction } from '../domain/game.js';
 import { GAMES, isGameId } from '../domain/games.js';
 import { Room } from '../domain/room.js';
@@ -17,6 +18,7 @@ import type {
   RoomRepository,
   StatsRepository,
   WalletRepository,
+  SavedMatchRepository,
 } from './ports.js';
 import { lobbyView, roomView } from './views.js';
 import type { VotePublisher } from './vote-use-cases.js';
@@ -126,6 +128,84 @@ export class LeaveRoom {
   }
 }
 
+/** Guarda la partida de un juego pausable; al terminar, se borra. */
+export function persist(saved: SavedMatchRepository, room: Room) {
+  if (!room.match?.serialize || !room.seats) return;
+  const id = (room.savedId ??= randomUUID());
+  if (room.match.isFinished()) return saved.delete(id);
+  saved.save({ id, game: room.game, players: room.seats, state: room.match.serialize(), updatedAt: new Date().toISOString() });
+}
+
+export class PauseGame {
+  constructor(
+    private rooms: RoomRepository,
+    private saved: SavedMatchRepository,
+    private closer: RoomCloser,
+  ) {}
+
+  execute(userId: string) {
+    const room = requireRoom(this.rooms, userId);
+    if (!room.match?.serialize || room.match.isFinished() || room.isSpectator(userId)) throw new DomainError('No hay nada que pausar');
+    persist(this.saved, room);
+    this.closer.close(room);
+  }
+}
+
+export class ResumeGame {
+  constructor(
+    private rooms: RoomRepository,
+    private saved: SavedMatchRepository,
+    private publisher: RoomPublisher,
+  ) {}
+
+  execute(user: Player, savedId: unknown) {
+    const match = this.saved.get(String(savedId));
+    if (!match || !match.players.some((p) => p.id === user.id)) throw new DomainError('Esa partida no existe', 404);
+    if (!isGameId(match.game)) throw new DomainError('Juego desconocido');
+    if (this.rooms.findByUserId(user.id)) throw new DomainError('Ya estás en una sala');
+    let room = this.rooms.list().find((r) => r.savedId === match.id);
+    if (room) room.join(user);
+    else {
+      let id: string;
+      do id = randomBytes(2).toString('hex').toUpperCase();
+      while (this.rooms.findById(id));
+      room = new Room(id, user, GAMES[match.game]);
+      room.seats = match.players;
+      room.savedId = match.id;
+      room.resume = match.state;
+    }
+    this.rooms.save(room);
+    this.publisher.room(room);
+    this.publisher.lobby();
+    return { roomId: room.id };
+  }
+}
+
+export class SavedGames {
+  constructor(
+    private saved: SavedMatchRepository,
+    private rooms: RoomRepository,
+  ) {}
+
+  list(userId: string) {
+    return this.saved.listFor(userId).map((m) => ({
+      id: m.id,
+      game: m.game,
+      players: m.players.map((p) => p.username),
+      updatedAt: m.updatedAt,
+      roomId: this.rooms.list().find((r) => r.savedId === m.id)?.id ?? null,
+    }));
+  }
+
+  delete(userId: string, id: unknown) {
+    const match = this.saved.get(String(id));
+    if (!match || !match.players.some((p) => p.id === userId)) throw new DomainError('Esa partida no existe', 404);
+    if (this.rooms.list().some((r) => r.savedId === match.id)) throw new DomainError('Hay una sala abierta con esa partida');
+    this.saved.delete(match.id);
+    return { games: this.list(userId) };
+  }
+}
+
 export class StartGame {
   constructor(
     private rooms: RoomRepository,
@@ -134,12 +214,13 @@ export class StartGame {
     private speed: number,
     private bus: EventBus,
     private publisher: RoomPublisher,
+    private saved: SavedMatchRepository,
   ) {}
 
   execute(userId: string) {
     const room = requireRoom(this.rooms, userId);
-    room.start(userId, this.presence.isOnline, (players) =>
-      room.definition.create(players, {
+    room.start(userId, this.presence.isOnline, (players) => {
+      const ctx: MatchContext = {
         isOnline: this.presence.isOnline,
         scheduler: this.scheduler,
         speed: this.speed,
@@ -152,8 +233,10 @@ export class StartGame {
             results: outcome.results,
             occurredAt: new Date().toISOString(),
           }),
-      }, room.settings),
-    );
+      };
+      return room.resume ? room.definition.restore!(players, ctx, room.resume) : room.definition.create(players, ctx, room.settings);
+    });
+    persist(this.saved, room);
     this.rooms.save(room);
     this.publisher.room(room);
     this.publisher.lobby();
@@ -192,12 +275,14 @@ export class PerformGameAction {
   constructor(
     private rooms: RoomRepository,
     private publisher: RoomPublisher,
+    private saved: SavedMatchRepository,
   ) {}
 
   execute(userId: string, action: GameAction) {
     const room = requireRoom(this.rooms, userId);
     if (!room.match) throw new DomainError('No hay partida en curso');
     room.match.action(userId, action);
+    persist(this.saved, room);
     this.publisher.room(room);
   }
 }

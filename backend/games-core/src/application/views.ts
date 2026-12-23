@@ -15,6 +15,9 @@ export function roomView(room: Room, userId: string, isOnline: (id: string) => b
     settings: room.settings,
     players: room.players.map(seat),
     spectators: room.spectators.map(seat),
+    /** Juegos pausables: quiénes participan y si se está retomando una partida guardada. */
+    pausable: Boolean(room.definition.restore),
+    resuming: Boolean(room.resume) && room.status === 'waiting' ? room.seats!.map((p) => ({ ...p, connected: isOnline(p.id) })) : null,
     chat: room.chat,
     play: room.match?.view(userId) ?? null,
   };

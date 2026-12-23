@@ -14,6 +14,8 @@ const room = (id: string, outIds: string[] = [], withPlay = true): RoomState => 
   game: 'impostor',
   hostId: 'a',
   status: 'playing',
+  pausable: false,
+  resuming: null,
   min: 3,
   max: 12,
   settings: {},

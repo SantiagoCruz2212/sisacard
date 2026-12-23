@@ -1,3 +1,4 @@
+import type { SavedGames } from '../application/use-cases.js';
 import express, { type Request, type RequestHandler } from 'express';
 import { identityFromHeaders } from '@sisacard/contracts';
 import { DomainError } from '../domain/shared.js';
@@ -14,11 +15,12 @@ interface Deps {
   buyPass: BuyBattlePass;
   buyCombo: BuyCombo;
   spinSlots: SpinSlots;
+  savedGames: SavedGames;
   loot: LootService;
   gatewaySecret: string;
 }
 
-export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvatar, getShop, buyItem, buyPass, buyCombo, spinSlots, loot, gatewaySecret }: Deps) {
+export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvatar, getShop, buyItem, buyPass, buyCombo, spinSlots, savedGames, loot, gatewaySecret }: Deps) {
   const app = express();
   app.use(express.json());
 
@@ -49,6 +51,8 @@ export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvata
   app.put('/avatar/me', authed((req, userId) => ({ avatar: updateAvatar.execute(userId, req.body) })));
   app.get('/shop/me', authed((_req, userId) => getShop.execute(userId)));
   app.post('/shop/buy', authed((req, userId) => buyItem.execute(userId, req.body?.itemId)));
+  app.get('/saved/me', authed((_req, userId) => ({ games: savedGames.list(userId) })));
+  app.post('/saved/delete', authed((req, userId) => savedGames.delete(userId, req.body?.id)));
   app.post('/slots/spin', authed((req, userId) => spinSlots.execute(userId, req.body?.bet)));
   app.post('/shop/combo', authed((req, userId) => buyCombo.execute(userId, req.body?.comboId)));
   app.post('/shop/pass', authed((_req, userId) => buyPass.execute(userId)));
