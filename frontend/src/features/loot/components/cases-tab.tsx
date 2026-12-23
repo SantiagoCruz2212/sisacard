@@ -1,7 +1,7 @@
-import { Package } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { lootApi, type LootState } from '@/features/loot/apis/loot-api';
+import { CaseArt } from '@/features/loot/components/case-art';
 import { CaseReel } from '@/features/loot/components/case-reel';
 import { useLootAction } from '@/features/loot/hooks/use-loot';
 import type { LootItem } from '@/shared/models/loot';
@@ -26,6 +26,11 @@ export function CasesTab({ state }: { state: LootState }) {
             <div key={p.id} className={`lift flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center ${p.featured ? 'border-primary ring-1 ring-primary' : 'border-line'}`}>
               <b>{t(`deals.pack.${p.id as 'starter'}`)}</b>
               {p.featured && <span className="text-xs font-medium text-primary">{t('deals.today')}</span>}
+              <div className="flex justify-center">
+                {Object.keys(p.cases).map((id) => (
+                  <CaseArt key={id} id={id} size={Object.keys(p.cases).length > 2 ? 52 : 68} />
+                ))}
+              </div>
               <span className="text-xs text-muted">
                 {Object.entries(p.cases)
                   .map(([id, n]) => `${n}× ${t(`loot.cases.${id as 'office'}`)}`)
@@ -50,7 +55,7 @@ export function CasesTab({ state }: { state: LootState }) {
           const owned = state.holdings.cases[c.id] ?? 0;
           return (
             <div key={c.id} className="lift rounded-xl border border-line bg-card p-4 text-center">
-              <Package size={40} strokeWidth={1.5} className="mx-auto mb-1 text-primary" aria-hidden />
+              <CaseArt id={c.id} size={140} className="mx-auto mb-1" />
               <b>{t(`loot.cases.${c.id as 'office'}`)}</b>
               <p className="mb-2 text-sm text-muted">{t('loot.youHave', { count: owned })}</p>
               <div className="flex justify-center gap-2">
