@@ -101,6 +101,40 @@ const BUILDERS: Record<Weapon, (g: Group, paint: (center: Vec, size: Vec) => voi
     for (const y of [-0.3, 0.3]) add(g, box(), STEEL, [0.84, y, 0], [0.33, 0.07, 0.3]);
     add(g, ico(), '#e0a100', [-0.19, 0, 0], 0.08);
   },
+  pan(g, paint) {
+    add(g, box(), DARK, [0.14, 0, 0], [0.66, 0.08, 0.07]);
+    add(g, tube(1.15, 10), DARK, [0.78, 0, 0], [0.34, 0.09, 0.34], [Math.PI / 2, 0, 0]);
+    paint([0.78, 0, 0], [0.4, 0.4, 0.13]);
+    add(g, ico(), '#ffd86b', [0.8, 0.02, 0.08], [0.11, 0.11, 0.03]);
+    add(g, ico(), '#ffffff', [0.8, 0.02, 0.07], [0.19, 0.15, 0.02]);
+  },
+  chancla(g, paint) {
+    // de cara: la suela en el plano x-y, con las tiras y la florecita al frente
+    paint([0.36, 0, 0], [0.62, 0.32, 0.1]);
+    paint([0.73, 0, 0], [0.14, 0.25, 0.1]);
+    paint([-0.0, 0, 0], [0.12, 0.23, 0.1]);
+    add(g, box(), DARK, [0.34, 0, -0.07], [0.86, 0.27, 0.05]);
+    for (const s of [-1, 1]) add(g, box(), '#f4f5f7', [0.45, s * 0.08, 0.08], [0.34, 0.06, 0.05], [0, 0, -s * 0.5]);
+    add(g, ico(), '#facc15', [0.62, 0, 0.1], 0.07);
+  },
+  guitar(g, paint) {
+    add(g, box(), WOOD, [0.2, 0, 0], [0.66, 0.09, 0.07]);
+    add(g, box(), DARK, [-0.19, 0.01, 0], [0.18, 0.17, 0.06]);
+    paint([0.66, 0, 0], [0.32, 0.36, 0.12]);
+    paint([0.97, 0, 0], [0.36, 0.5, 0.12]);
+    add(g, tube(1, 9), DARK, [0.82, 0, 0.065], [0.09, 0.02, 0.09], [Math.PI / 2, 0, 0]);
+    for (const y of [-0.025, 0.025]) add(g, box(), '#e6e2da', [0.45, y, 0.075], [1.15, 0.008, 0.008]);
+  },
+  wand(g, paint) {
+    add(g, ico(), '#e0a100', [-0.16, 0, 0], 0.07);
+    paint([0.34, 0, 0], [0.96, 0.07, 0.07]);
+    add(g, gem(), '#ffe27a', [0.98, 0, 0], [0.17, 0.17, 0.08]);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      add(g, cone(4), '#ffe27a', [0.98 + Math.sin(a) * 0.17, Math.cos(a) * 0.17, 0], [0.07, 0.18, 0.05], [0, 0, -a]);
+    }
+    for (const [x, y] of [[1.2, 0.26], [0.78, 0.3], [1.28, -0.16]] as const) add(g, gem(), '#5ad1ff', [x, y, 0], 0.05);
+  },
   bat(g, paint) {
     add(g, ico(), DARK, [-0.18, 0, 0], 0.08);
     add(g, tube(1, 7), DARK, [0, 0, 0], [0.055, 0.34, 0.055], [0, 0, Math.PI / 2]);
@@ -133,7 +167,7 @@ export function equipWeapon(model: Group, skin: HeldSkin) {
     const mount = group(model, 'held', [1.05, 1.5, 0.2]);
     mount.rotation.y = -Math.PI / 2;
     mount.add(centered(item));
-  } else if (weapon === 'rifle' || weapon === 'katana') {
+  } else if (weapon === 'rifle' || weapon === 'katana' || weapon === 'guitar') {
     const back = group(model, 'held', [0.2, 2.1, -0.38]);
     back.rotation.z = 0.72;
     back.scale.setScalar(1.65);

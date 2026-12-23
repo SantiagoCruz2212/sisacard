@@ -1,6 +1,6 @@
 // Los ids y rarezas deben coincidir con backend/games-core/src/domain/loot.ts.
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
-export type Weapon = 'revolver' | 'knife' | 'rifle' | 'axe' | 'katana' | 'blaster' | 'hammer' | 'bat';
+export type Weapon = 'revolver' | 'knife' | 'rifle' | 'axe' | 'katana' | 'blaster' | 'hammer' | 'bat' | 'pan' | 'chancla' | 'guitar' | 'wand';
 export type Pattern = 'solid' | 'stripes' | 'camo' | 'fade' | 'tiger' | 'stars';
 
 export interface LootItem {
@@ -17,7 +17,7 @@ interface SkinLook {
   colors: [string, string];
 }
 
-export const WEAPONS: Weapon[] = ['revolver', 'knife', 'rifle', 'axe', 'katana', 'blaster', 'hammer', 'bat'];
+export const WEAPONS: Weapon[] = ['revolver', 'knife', 'rifle', 'axe', 'katana', 'blaster', 'hammer', 'bat', 'pan', 'chancla', 'guitar', 'wand'];
 
 const FINISHES = {
   coffee: ['common', 'solid', '#7a5233', '#4a2f1b'],

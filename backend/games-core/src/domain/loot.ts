@@ -66,7 +66,7 @@ export const packRegularPrice = (pack: LootPack) =>
 /** Probabilidad (%) de cada rareza al abrir una caja. */
 export const RARITY_WEIGHTS: Record<Rarity, number> = { common: 60, rare: 25, epic: 10, legendary: 4, mythic: 1 };
 
-export const WEAPONS = ['revolver', 'knife', 'rifle', 'axe', 'katana', 'blaster', 'hammer', 'bat'] as const;
+export const WEAPONS = ['revolver', 'knife', 'rifle', 'axe', 'katana', 'blaster', 'hammer', 'bat', 'pan', 'chancla', 'guitar', 'wand'] as const;
 
 const FINISHES: [string, Rarity, string][] = [
   ['coffee', 'common', 'office'],

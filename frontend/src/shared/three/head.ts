@@ -152,6 +152,31 @@ export function hat(g: Group, a: HumanAvatar, c: Colors) {
   const h = c.hat;
   const dark = tint(h, -0.25);
   switch (a.hat) {
+    case 'vueltiao':
+      add(g, tube(1, 12), '#efe2bd', [0, 0.44, 0], [0.95, 0.06, 0.95]);
+      add(g, tube(1, 12), '#2b2118', [0, 0.48, 0], [0.72, 0.03, 0.72]);
+      add(g, tube(1, 12), '#efe2bd', [0, 0.5, 0], [0.62, 0.03, 0.62]);
+      add(g, tube(0.85, 10), '#efe2bd', [0, 0.68, 0], [0.46, 0.36, 0.46]);
+      for (const y of [0.57, 0.72]) add(g, tube(1, 10), '#2b2118', [0, y, 0], [0.47, 0.07, 0.47]);
+      return;
+    case 'propeller':
+      add(g, dome(), h, [0, 0.26, -0.02], [0.6, 0.46, 0.6]);
+      add(g, dome(), '#facc15', [0, 0.27, -0.02], [0.3, 0.47, 0.61]);
+      add(g, box(), '#6b7280', [0, 0.8, 0], [0.05, 0.18, 0.05]);
+      add(g, box(), '#ef4444', [0.2, 0.9, 0], [0.36, 0.04, 0.13], [0.2, 0, 0]);
+      add(g, box(), '#3b82f6', [-0.2, 0.9, 0], [0.36, 0.04, 0.13], [-0.2, 0, 0]);
+      return;
+    case 'unicorn':
+      add(g, cone(8), '#fff1f8', [0, 0.92, 0.22], [0.14, 0.75, 0.14], [0.2, 0, 0]);
+      for (let i = 0; i < 4; i++) add(g, ring(0.2, 8), '#f472b6', [0, 0.66 + i * 0.15, 0.17 + i * 0.03], 0.12 - i * 0.022, [Math.PI / 2 + 0.2, 0, 0]);
+      for (const s of sides) add(g, cone(4), '#f9a8d4', [s * 0.33, 0.66, 0], [0.13, 0.3, 0.09], [0, 0, -s * 0.3]);
+      return;
+    case 'graduation':
+      add(g, tube(0.9, 9), '#1b1b1f', [0, 0.5, -0.02], [0.45, 0.24, 0.45]);
+      add(g, box(), '#1b1b1f', [0, 0.66, -0.02], [1.1, 0.07, 1.1], [0, Math.PI / 4, 0]);
+      add(g, box(), '#f2c230', [0.45, 0.45, 0.25], [0.05, 0.42, 0.05]);
+      add(g, ico(), '#f2c230', [0.45, 0.22, 0.25], 0.08);
+      return;
     case 'cap':
       add(g, dome(), h, [0, 0.26, -0.02], [0.6, 0.46, 0.6]);
       add(g, box(), dark, [0, 0.28, 0.66], [0.6, 0.06, 0.42], [0.1, 0, 0]);
@@ -246,6 +271,20 @@ export function glasses(g: Group, a: HumanAvatar) {
       add(g, box(), '#22d3ee', [0, 0.06, z], [0.88, 0.2, 0.05], [0, 0, 0], 0.6);
       arms('#0e7490');
       return;
+    case 'pixel':
+      for (const s of sides)
+        for (const [dx, dy, w] of [[0, 0.11, 0.34], [-0.02, 0.04, 0.28], [-0.05, -0.03, 0.18]] as const)
+          add(g, box(), '#0b0b0e', [s * 0.21 + s * dx, dy, z], [w, 0.075, 0.05]);
+      for (const s of sides) add(g, box(), '#ffffff', [s * 0.27, 0.11, z + 0.03], [0.07, 0.05, 0.01]);
+      bridge('#0b0b0e');
+      arms('#0b0b0e');
+      return;
+    case 'ski':
+      add(g, box(), '#f97316', [0, 0.07, z - 0.02], [0.86, 0.32, 0.05]);
+      add(g, box(), '#38bdf8', [0, 0.07, z + 0.01], [0.74, 0.22, 0.04]);
+      add(g, box(), '#e0f2fe', [-0.2, 0.12, z + 0.035], [0.14, 0.04, 0.01], [0, 0, 0.4]);
+      arms('#f97316');
+      return;
     case 'monocle':
       add(g, ring(0.12, 10), '#d4a020', [0.2, 0.06, z], 0.14);
       add(g, box(), '#d4a020', [0.33, -0.28, z - 0.04], [0.02, 0.5, 0.02], [0, 0, 0.12]);
@@ -277,6 +316,13 @@ export function glasses(g: Group, a: HumanAvatar) {
 /** Accesorios que van en la cara o la cabeza (los de cuello se arman con el cuerpo). */
 export function headWear(g: Group, a: HumanAvatar) {
   switch (a.accessory) {
+    case 'clownnose':
+      add(g, ball(), '#ef4444', [0, -0.07, 0.6], 0.13);
+      return;
+    case 'pacifier':
+      add(g, tube(1, 10), '#60a5fa', [0, -0.27, 0.52], [0.17, 0.05, 0.17], [Math.PI / 2, 0, 0]);
+      add(g, ring(0.2, 10), '#facc15', [0, -0.31, 0.58], 0.09);
+      return;
     case 'earring':
       for (const s of sides) add(g, gem(), '#f2c230', [s * 0.57, -0.19, 0], [0.07, 0.1, 0.07]);
       return;

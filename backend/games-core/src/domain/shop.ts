@@ -57,6 +57,18 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   item('pet', 'fox', 120),
   item('pet', 'frog', 80),
   item('pet', 'penguin', 100),
+  item('hat', 'vueltiao', 95),
+  item('hat', 'propeller', 65),
+  item('hat', 'graduation', 85),
+  item('hat', 'unicorn', 130),
+  item('glasses', 'pixel', 100),
+  item('glasses', 'ski', 75),
+  item('accessory', 'clownnose', 30),
+  item('accessory', 'pacifier', 45),
+  item('accessory', 'chain', 140),
+  item('pet', 'duck', 75),
+  item('pet', 'capybara', 130),
+  item('pet', 'axolotl', 160),
 ];
 
 export interface ShopCombo {
@@ -65,6 +77,8 @@ export interface ShopCombo {
 }
 
 export const COMBOS: readonly ShopCombo[] = [
+  { id: 'costeno', items: ['hat:vueltiao', 'accessory:chain', 'pet:capybara'] },
+  { id: 'kids', items: ['hat:propeller', 'accessory:pacifier', 'pet:duck'] },
   { id: 'western', items: ['hat:cowboy', 'accessory:tie', 'pet:fox'] },
   { id: 'rockstar', items: ['hair:mohawk', 'glasses:star', 'accessory:earring'] },
   { id: 'party', items: ['hat:party', 'glasses:heart', 'accessory:bowtie'] },

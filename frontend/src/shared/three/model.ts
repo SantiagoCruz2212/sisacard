@@ -61,6 +61,11 @@ function body(root: Group, a: HumanAvatar, c: Colors) {
 
 function neckWear(root: Group, a: HumanAvatar, c: Colors) {
   switch (a.accessory) {
+    case 'chain':
+      add(root, ring(0.14, 14), '#f2c230', [0, 1.94, 0.1], [0.33, 0.38, 0.3], [Math.PI / 2 + 0.75, 0, 0]);
+      add(root, tube(1, 10), '#f2c230', [0, 1.57, 0.36], [0.2, 0.06, 0.2], [Math.PI / 2, 0, 0]);
+      add(root, gem(), '#146c48', [0, 1.57, 0.41], [0.09, 0.11, 0.04]);
+      return;
     case 'necklace':
       add(root, ring(0.07, 14), '#f2c230', [0, 2.04, 0.08], [0.27, 0.27, 0.27], [Math.PI / 2 + 0.5, 0, 0]);
       add(root, gem(), '#e0407a', [0, 1.86, 0.32], 0.08);
@@ -99,11 +104,51 @@ const PET_COLORS: Record<PetStyle, [string, string]> = {
   fox: ['#f97316', '#fff7ed'],
   frog: ['#22c55e', '#4ade80'],
   penguin: ['#1f2937', '#f9fafb'],
+  capybara: ['#a9754a', '#6b4a2f'],
+  axolotl: ['#f9a8d4', '#ec4899'],
+  duck: ['#fde047', '#f97316'],
 };
+
+/** Mascotas con silueta propia (no siguen la forma de bola y cabeza de las demás). */
+function critter(g: Group, kind: 'capybara' | 'axolotl' | 'duck', main: string, accent: string) {
+  if (kind === 'capybara') {
+    add(g, ball(), main, [0, 0.33, -0.08], [0.3, 0.29, 0.42]);
+    add(g, box(), main, [0, 0.62, 0.24], [0.34, 0.32, 0.4]);
+    add(g, box(), accent, [0, 0.57, 0.46], [0.28, 0.2, 0.08]);
+    for (const s of sides) {
+      add(g, ico(), accent, [s * 0.14, 0.82, 0.12], 0.06);
+      add(g, ico(), '#111114', [s * 0.18, 0.7, 0.34], 0.032);
+      for (const z of [-0.3, 0.18]) add(g, box(), accent, [s * 0.17, 0.07, z], [0.11, 0.15, 0.13]);
+    }
+    // el limón de rigor en la cabeza
+    add(g, ico(), '#fbbf24', [0, 0.88, 0.24], 0.11);
+  } else if (kind === 'axolotl') {
+    add(g, ball(), main, [0, 0.24, -0.05], [0.22, 0.2, 0.3]);
+    add(g, ball(), main, [0, 0.54, 0.1], [0.32, 0.22, 0.24]);
+    for (const s of sides) {
+      for (let i = -1; i <= 1; i++) add(g, cone(4), accent, [s * 0.36, 0.58 + i * 0.13, 0.06], [0.05, 0.24, 0.04], [0, 0, -s * (1.57 - i * 0.5)]);
+      add(g, ico(), '#111114', [s * 0.16, 0.57, 0.31], 0.038);
+      add(g, box(), main, [s * 0.18, 0.05, 0.05], [0.09, 0.11, 0.12]);
+    }
+    add(g, box(), accent, [0, 0.47, 0.33], [0.16, 0.025, 0.02]);
+    add(g, cone(4), accent, [0, 0.24, -0.44], [0.07, 0.36, 0.14], [-1.5, 0, 0]);
+  } else {
+    add(g, ball(), main, [0, 0.27, -0.03], [0.25, 0.23, 0.31]);
+    add(g, ball(), main, [0, 0.62, 0.11], 0.19);
+    add(g, box(), accent, [0, 0.57, 0.33], [0.17, 0.06, 0.17]);
+    for (const s of sides) {
+      add(g, ico(), '#111114', [s * 0.09, 0.67, 0.27], 0.032);
+      add(g, box(), main, [s * 0.25, 0.3, -0.04], [0.05, 0.19, 0.26], [0.2, 0, s * 0.2]);
+      add(g, box(), accent, [s * 0.1, 0.03, 0.08], [0.12, 0.05, 0.18]);
+    }
+    add(g, cone(4), main, [0, 0.4, -0.34], [0.11, 0.2, 0.07], [-0.9, 0, 0]);
+  }
+}
 
 function petModel(root: Group, kind: PetStyle) {
   const g = group(root, 'pet');
   const [main, accent] = PET_COLORS[kind];
+  if (kind === 'capybara' || kind === 'axolotl' || kind === 'duck') return critter(g, kind, main, accent);
   const bird = kind === 'parrot' || kind === 'owl' || kind === 'penguin' || kind === 'phoenix';
   add(g, ball(), main, [0, 0.27, 0], [0.24, 0.29, 0.22]);
   add(g, ball(), main, [0, 0.66, 0.04], [0.23, 0.21, 0.21]);
