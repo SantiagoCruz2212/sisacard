@@ -326,7 +326,7 @@ export const en: typeof es = {
     title: 'My character',
     sex: 'Sex',
     vehicle: 'Vehicle',
-    nonbinaryNote: "If you're non-binary you don't customize a body: you pick an Apache helicopter or a motorcycle.",
+    nonbinaryNote: "If you're non-binary you don't customize a body: you pick a vehicle.",
     hair: 'Hair',
     hairColor: 'Hair color',
     skin: 'Skin',
@@ -346,7 +346,7 @@ export const en: typeof es = {
     random: 'Random',
     styles: {
       sex: { male: 'Male', female: 'Female', nonbinary: 'Non-binary' },
-      vehicle: { apache: 'Apache helicopter', motorcycle: 'Motorcycle' },
+      vehicle: { apache: 'Apache helicopter', motorcycle: 'Motorcycle', cart: 'Impulse-buy cart', influencer: 'Influencer scooter', coffee: 'Office coffee addict', toilet: 'Home-office throne' },
       hair: { short: 'Short', long: 'Long', spiky: 'Spiky', bob: 'Bob', bun: 'Bun', bald: 'Bald', ponytail: 'Ponytail', afro: 'Afro', mohawk: 'Mohawk', curly: 'Curly', buzz: 'Buzz cut', pigtails: 'Pigtails', sidepart: 'Side part' },
       eyes: { normal: 'Normal', sleepy: 'Sleepy', angry: 'Angry', happy: 'Happy', wink: 'Wink', surprised: 'Surprised' },
       mouth: { smile: 'Smile', neutral: 'Neutral', grin: 'Grin', open: 'Open', frown: 'Sad', smirk: 'Smirk', tongue: 'Tongue' },

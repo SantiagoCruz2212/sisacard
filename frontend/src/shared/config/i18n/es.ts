@@ -324,7 +324,7 @@ export const es = {
     title: 'Mi personaje',
     sex: 'Sexo',
     vehicle: 'Vehículo',
-    nonbinaryNote: 'Si eres no binario no personalizas un cuerpo: eliges entre un helicóptero Apache o una moto.',
+    nonbinaryNote: "Si eres no binario no personalizas un cuerpo: eliges un vehículo.",
     hair: 'Pelo',
     hairColor: 'Color de pelo',
     skin: 'Piel',
@@ -344,7 +344,7 @@ export const es = {
     random: 'Aleatorio',
     styles: {
       sex: { male: 'Hombre', female: 'Mujer', nonbinary: 'No binario' },
-      vehicle: { apache: 'Helicóptero Apache', motorcycle: 'Moto' },
+      vehicle: { apache: 'Helicóptero Apache', motorcycle: 'Moto', cart: 'Carrito compulsivo', influencer: 'Patineta influencer', coffee: 'Café godín', toilet: 'Trono home office' },
       hair: { short: 'Corto', long: 'Largo', spiky: 'Puntas', bob: 'Bob', bun: 'Moño', bald: 'Calvo', ponytail: 'Cola', afro: 'Afro', mohawk: 'Mohicano', curly: 'Rizado', buzz: 'Rapado', pigtails: 'Colitas', sidepart: 'Raya al lado' },
       eyes: { normal: 'Normales', sleepy: 'Cansados', angry: 'Enojados', happy: 'Felices', wink: 'Guiño', surprised: 'Sorprendidos' },
       mouth: { smile: 'Sonrisa', neutral: 'Neutra', grin: 'Dientes', open: 'Abierta', frown: 'Triste', smirk: 'Pícara', tongue: 'Lengua' },

@@ -1,4 +1,6 @@
 // Efectos de sonido sintetizados con Web Audio (campana y disparo): no hace falta ningún archivo de audio.
+import type { Vehicle } from '@/shared/models/avatar';
+
 let ctx: AudioContext | null = null;
 
 function audio(): AudioContext | null {
@@ -200,12 +202,55 @@ export function playDiceRoll() {
   tap(c, now + 1.05, 0.9, 900);
 }
 
+/** Un pitido o golpe corto con volumen que sube y se apaga. */
+function blip(c: AudioContext, at: number, type: OscillatorType, from: number, to: number, length: number, volume: number) {
+  const osc = c.createOscillator();
+  const gain = c.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, at);
+  osc.frequency.exponentialRampToValueAtTime(to, at + length);
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.exponentialRampToValueAtTime(volume, at + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.0001, at + length);
+  osc.connect(gain).connect(c.destination);
+  osc.start(at);
+  osc.stop(at + length + 0.05);
+}
+
+function playGag(c: AudioContext, t: number, vehicle: Exclude<Vehicle, 'apache' | 'motorcycle'>, seconds: number) {
+  if (vehicle === 'cart') {
+    // rueda chueca chirriando y la caja registradora
+    for (let at = 0; at < seconds - 0.2; at += 0.22) blip(c, t + at, 'square', 1500, 1900, 0.08, 0.04);
+    blip(c, t + seconds - 0.2, 'triangle', 2100, 2100, 0.35, 0.2);
+  } else if (vehicle === 'influencer') {
+    // ráfaga de notificaciones
+    for (let at = 0, i = 0; at < seconds; at += 0.18, i++) blip(c, t + at, 'sine', i % 2 ? 1318 : 988, i % 2 ? 1760 : 1318, 0.12, 0.18);
+  } else if (vehicle === 'coffee') {
+    // borboteo de cafetera acelerada
+    for (let at = 0; at < seconds; at += 0.07) blip(c, t + at, 'sine', 160 + Math.random() * 260, 500 + Math.random() * 300, 0.06, 0.16);
+  } else {
+    // descarga del tanque: agua que baja y remolino grave
+    const water = c.createBufferSource();
+    water.buffer = noiseBuffer(c, seconds, 1);
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1800, t);
+    filter.frequency.exponentialRampToValueAtTime(220, t + seconds);
+    const gain = c.createGain();
+    gain.gain.value = 0.5;
+    water.connect(filter).connect(gain).connect(c.destination);
+    water.start(t);
+    blip(c, t + seconds * 0.6, 'sine', 180, 60, seconds * 0.4, 0.25);
+  }
+}
+
 /** Motor de un vehículo (al moverse o al probarlo): aspas del helicóptero o moto acelerando. */
-export function playEngine(vehicle: 'apache' | 'motorcycle', seconds: number) {
+export function playEngine(vehicle: Vehicle, seconds: number) {
   const c = audio();
   if (!c) return;
   if (c.state === 'suspended') void c.resume();
   const t = c.currentTime;
+  if (vehicle !== 'apache' && vehicle !== 'motorcycle') return playGag(c, t, vehicle, seconds);
   const end = t + seconds;
   const heli = vehicle === 'apache';
 

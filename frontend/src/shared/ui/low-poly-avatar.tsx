@@ -1017,6 +1017,114 @@ function Motorcycle() {
   );
 }
 
+/** Dibujo plano (sin WebGL) de los vehículos satíricos. */
+function Cart() {
+  return (
+    <>
+      <Poly p="14,52 92,52 82,88 24,88" fill="#aab3bd" />
+      <Poly p="30,30 54,30 54,60 30,60" fill="#2b2f36" />
+      <Poly p="58,40 76,40 76,62 58,62" fill="#f59e0b" />
+      <polyline points="92,52 98,36" stroke="#c0392b" strokeWidth="4" fill="none" />
+      <Poly p={octagon(30, 100, 8)} fill="#1b1b20" />
+      <Poly p={octagon(76, 100, 8)} fill="#1b1b20" />
+      <Poly p="20,56 23,56 22,84 19,84" fill="#8a939e" />
+      <Poly p="32,56 35,56 34,84 31,84" fill="#8a939e" />
+      <Poly p="44,56 47,56 46,84 43,84" fill="#8a939e" />
+      <Poly p="56,56 59,56 58,84 55,84" fill="#8a939e" />
+      <Poly p="68,56 71,56 70,84 67,84" fill="#8a939e" />
+      <Poly p="80,56 83,56 82,84 79,84" fill="#8a939e" />
+      <Poly p="14,52 92,52 91,57 15,57" fill="#d5dbe2" />
+      <Poly p="33,33 51,33 51,56 33,56" fill="#5ad1ff" />
+      <Poly p={octagon(68, 34, 8)} fill="#e0407a" />
+      <Poly p="22,88 84,88 84,92 22,92" fill="#8a939e" />
+      <Poly p={octagon(30, 100, 3.5)} fill="#c9ced6" />
+      <Poly p={octagon(76, 100, 3.5)} fill="#c9ced6" />
+    </>
+  );
+}
+
+function Influencer() {
+  return (
+    <>
+      <Poly p={octagon(50, 28, 24)} fill="#fff7d6" />
+      <Poly p="40,12 60,12 60,44 40,44" fill="#17181c" />
+      <Poly p="48,52 52,52 52,88 48,88" fill="#c9ced6" />
+      <Poly p="16,88 84,88 82,94 18,94" fill="#f43f8e" />
+      <Poly p={octagon(22, 102, 8)} fill="#1b1b20" />
+      <Poly p={octagon(78, 102, 8)} fill="#1b1b20" />
+      <Poly p={octagon(50, 28, 18)} fill="#f2c230" />
+      <Poly p={octagon(50, 28, 16)} fill="#2a2d35" />
+      <Poly p="40,12 60,12 60,44 40,44" fill="#17181c" />
+      <Poly p="43,16 57,16 57,40 43,40" fill="#7dd3fc" />
+      <Poly p="43,16 57,16 43,34" fill="#bae6fd" />
+      <Poly p={octagon(54, 20, 2)} fill="#ef4444" />
+      <Poly p="36,52 64,52 64,56 36,56" fill="#1d1d22" />
+      <Poly p="8,20 13,15 18,20 13,27" fill="#ef4444" />
+      <Poly p="82,44 87,39 92,44 87,51" fill="#ef4444" />
+      <Poly p="12,58 16,54 20,58 16,63" fill="#ef4444" />
+      <Poly p="36,68 48,66 48,86 36,88" fill="#facc15" />
+      <Poly p={octagon(22, 100, 3.5)} fill="#c9ced6" />
+      <Poly p={octagon(78, 100, 3.5)} fill="#c9ced6" />
+    </>
+  );
+}
+
+function Coffee() {
+  return (
+    <>
+      <Poly p="22,32 78,32 70,92 30,92" fill="#f4f1ea" />
+      <Poly p="26,58 74,58 72,76 28,76" fill="#146c48" />
+      <Poly p="22,32 78,32 78,38 22,38" fill="#3b2314" />
+      <Poly p={octagon(40, 49, 5)} fill="#111114" />
+      <Poly p={octagon(60, 49, 5)} fill="#111114" />
+      <Poly p={octagon(30, 100, 8)} fill="#1b1b20" />
+      <Poly p={octagon(70, 100, 8)} fill="#1b1b20" />
+      <Poly p="22,32 50,32 50,92 30,92" fill="#ffffff" opacity={0.35} />
+      <Poly p="77,42 92,46 90,66 74,72 75,64 84,62 85,52 76,50" fill="#f4f1ea" />
+      <Poly p={octagon(40, 49, 8)} fill="#ffffff" />
+      <Poly p={octagon(60, 49, 8)} fill="#ffffff" />
+      <Poly p={octagon(40, 49, 3)} fill="#111114" />
+      <Poly p={octagon(60, 49, 3)} fill="#111114" />
+      <Poly p="33,57 47,57 45,60 35,60" fill="#8b5cf6" />
+      <Poly p="53,57 67,57 65,60 55,60" fill="#8b5cf6" />
+      <Poly p={octagon(38, 18, 5)} fill="#d9dde3" />
+      <Poly p={octagon(54, 8, 6)} fill="#d9dde3" />
+      <Poly p={octagon(66, 22, 4)} fill="#d9dde3" />
+      <Poly p="22,92 78,92 76,96 24,96" fill="#3a3d46" />
+      <Poly p={octagon(30, 100, 3.5)} fill="#c9ced6" />
+      <Poly p={octagon(70, 100, 3.5)} fill="#c9ced6" />
+    </>
+  );
+}
+
+function Toilet() {
+  return (
+    <>
+      <Poly p="52,18 84,18 84,60 52,60" fill="#eef1f4" />
+      <Poly p="18,58 82,58 68,90 36,90" fill="#eef1f4" />
+      <Poly p="18,58 82,58 80,64 20,64" fill="#7dd3fc" />
+      <Poly p="12,34 36,34 36,54 12,54" fill="#5ad1ff" />
+      <Poly p={octagon(34, 100, 8)} fill="#1b1b20" />
+      <Poly p={octagon(70, 100, 8)} fill="#1b1b20" />
+      <Poly p="51,14 86,14 86,20 51,20" fill="#d5dbe2" />
+      <Poly p="72,24 80,24 80,28 72,28" fill="#c9ced6" />
+      <Poly p="50,66 82,58 68,90" fill="#d5dbe2" />
+      <Poly p="28,64 70,64 62,70 36,70" fill="#38bdf8" />
+      <Poly p="15,37 33,37 33,51 15,51" fill="#bae6fd" />
+      <Poly p="10,54 40,54 38,58 12,58" fill="#2b2f36" />
+      <Poly p="92,6 95,6 95,92 92,92" fill="#8a5a35" />
+      <Poly p={octagon(93, 16, 10)} fill="#ffffff" />
+      <Poly p={octagon(93, 16, 3.5)} fill="#b9a58a" />
+      <Poly p="84,18 90,20 88,42 82,40" fill="#ffffff" />
+      <Poly p="30,90 74,90 72,94 32,94" fill="#5a5f69" />
+      <Poly p={octagon(34, 100, 3.5)} fill="#c9ced6" />
+      <Poly p={octagon(70, 100, 3.5)} fill="#c9ced6" />
+    </>
+  );
+}
+
+const FLAT_VEHICLES = { apache: Apache, motorcycle: Motorcycle, cart: Cart, influencer: Influencer, coffee: Coffee, toilet: Toilet };
+
 // ---------------------------------------------------------------- componente
 interface LowPolyAvatarProps {
   avatar: Avatar;
@@ -1052,6 +1160,7 @@ export function LowPolyAvatar({ avatar, size = 96, className = '', label, ...vie
 }
 
 function FlatAvatar({ avatar, size, className, label }: { avatar: Avatar; size: number; className: string; label?: string }) {
+  const Vehicle = avatar.sex === 'nonbinary' ? FLAT_VEHICLES[avatar.vehicle] : null;
   return (
     <svg
       viewBox="0 -22 100 142"
@@ -1061,7 +1170,7 @@ function FlatAvatar({ avatar, size, className, label }: { avatar: Avatar; size: 
       role="img"
       aria-label={label ?? 'personaje'}
     >
-      {avatar.sex === 'nonbinary' ? avatar.vehicle === 'apache' ? <Apache /> : <Motorcycle /> : <Human avatar={avatar} />}
+      {avatar.sex === 'nonbinary' ? Vehicle && <Vehicle /> : <Human avatar={avatar} />}
     </svg>
   );
 }

@@ -170,10 +170,99 @@ function motorcycle(root: Group) {
   add(g, tube(1, 7), '#b9bec6', [0.3, 0.02, -0.55], [0.09, 0.9, 0.09], [Math.PI / 2, 0, 0]);
 }
 
+/** Rueda con el nombre que el animador hace girar. */
+function smallWheel(g: Group, x: number, z: number, r = 0.24) {
+  const wheel = group(g, 'wheel', [x, r, z]);
+  add(wheel, tube(1, 8), '#1b1b20', [0, 0, 0], [r, 0.14, r], [0, 0, Math.PI / 2]);
+  add(wheel, box(), '#c9ced6', [0, 0, 0], [0.16, r * 1.5, 0.05]);
+}
+
+// Sátiras de la vida moderna: consumismo, influencers, adicción al café y el "ya casi llego".
+function cart(root: Group) {
+  const metal = '#aab3bd';
+  const g = group(root, 'vehicle');
+  for (const s of sides) for (const z of [-0.6, 0.6]) smallWheel(g, s * 0.65, z, 0.2);
+  add(g, box(), tint(metal, -0.25), [0, 0.55, 0], [1.2, 0.1, 1.3]);
+  add(g, box(), metal, [0, 0.95, 0], [1.3, 0.08, 1.45]);
+  for (const s of sides) {
+    for (let i = -3; i <= 3; i++) add(g, box(), metal, [s * 0.68, 1.42, i * 0.23], [0.04, 0.95, 0.04]);
+    add(g, box(), metal, [s * 0.68, 1.9, 0], [0.08, 0.08, 1.5]);
+    add(g, box(), metal, [s * 0.62, 1.95, -0.85], [0.07, 0.6, 0.07], [-0.5, 0, 0]);
+  }
+  for (let i = -2; i <= 2; i++) add(g, box(), metal, [i * 0.3, 1.42, 0.73], [0.04, 0.95, 0.04]);
+  add(g, box(), '#c0392b', [0, 2.2, -1.02], [1.4, 0.12, 0.12]);
+  // compras que nadie necesitaba
+  add(g, box(), '#2b2f36', [-0.2, 2.05, 0.1], [0.85, 1.0, 0.12], [0, 0.25, 0]);
+  add(g, box(), '#5ad1ff', [-0.17, 2.05, 0.18], [0.72, 0.86, 0.02], [0, 0.25, 0]);
+  add(g, box(), '#f59e0b', [0.35, 1.5, -0.3], [0.5, 0.8, 0.45], [0, -0.3, 0]);
+  add(g, box(), '#22c55e', [-0.3, 1.45, -0.35], [0.45, 0.7, 0.4], [0, 0.4, 0]);
+  add(g, ball(), '#e0407a', [0.3, 1.9, 0.35], 0.28);
+  add(g, box(), '#facc15', [0.72, 1.55, 0.55], [0.06, 0.35, 0.5]);
+}
+
+function influencer(root: Group) {
+  const pink = '#f43f8e';
+  const g = group(root, 'vehicle');
+  smallWheel(g, 0, -0.95);
+  smallWheel(g, 0, 0.95);
+  add(g, box(), pink, [0, 0.42, 0], [0.55, 0.12, 2.0]);
+  add(g, box(), '#c9ced6', [0, 1.45, 0.85], [0.1, 2.0, 0.1], [-0.1, 0, 0]);
+  add(g, box(), '#1d1d22', [0, 2.4, 0.76], [0.9, 0.09, 0.09]);
+  // aro de luz y celular grabándose a sí mismo
+  add(g, ring(0.14, 16), '#fff7d6', [0, 3.0, 0.55], [0.75, 0.75, 0.75]);
+  add(g, box(), '#17181c', [0, 3.0, 0.55], [0.5, 0.85, 0.09]);
+  add(g, box(), '#7dd3fc', [0, 3.0, 0.61], [0.42, 0.72, 0.02]);
+  add(g, ico(), '#ef4444', [0.12, 3.25, 0.64], 0.07);
+  // "me gusta" flotando
+  for (const [x, y, z] of [[-0.85, 2.3, 0.2], [0.9, 2.7, 0], [-0.7, 3.5, -0.2]] as const) {
+    add(g, gem(), '#ef4444', [x, y, z], [0.2, 0.2, 0.12]);
+  }
+  add(g, box(), '#facc15', [0, 1.0, -0.35], [0.5, 0.6, 0.35]);
+}
+
+function coffee(root: Group) {
+  const g = group(root, 'vehicle');
+  for (const s of sides) for (const z of [-0.55, 0.55]) smallWheel(g, s * 0.8, z, 0.3);
+  add(g, box(), '#3a3d46', [0, 0.45, 0], [1.4, 0.16, 1.5]);
+  add(g, tube(1.18, 10), '#f4f1ea', [0, 1.55, 0], [0.75, 1.95, 0.75]);
+  add(g, tube(1.06, 10), '#146c48', [0, 1.5, 0], [0.84, 0.6, 0.84]);
+  add(g, tube(1, 10), '#3b2314', [0, 2.55, 0], [0.82, 0.08, 0.82]);
+  add(g, ring(0.3, 10), '#f4f1ea', [0.98, 1.6, 0], [0.42, 0.55, 0.45]);
+  // ojeras y temblor: quinta taza del día
+  for (const s of sides) {
+    add(g, ico(), '#ffffff', [s * 0.3, 2.05, 0.78], [0.2, 0.2, 0.1]);
+    add(g, ico(), '#111114', [s * 0.3, 2.05, 0.88], 0.07);
+    add(g, box(), '#8b5cf6', [s * 0.3, 1.82, 0.83], [0.34, 0.07, 0.04]);
+  }
+  for (const [x, y] of [[-0.3, 3.0], [0.15, 3.35], [0.4, 2.9]] as const) add(g, ico(), '#d9dde3', [x, y, 0], 0.17);
+}
+
+function toilet(root: Group) {
+  const white = '#eef1f4';
+  const g = group(root, 'vehicle');
+  for (const s of sides) for (const z of [-0.55, 0.6]) smallWheel(g, s * 0.62, z, 0.25);
+  add(g, box(), '#5a5f69', [0, 0.45, 0], [1.1, 0.14, 1.6]);
+  add(g, tube(0.7, 9), white, [0, 0.95, 0.15], [0.55, 0.9, 0.65]);
+  add(g, ring(0.5, 12), white, [0, 1.45, 0.2], [0.55, 0.65, 0.5], [Math.PI / 2, 0, 0]);
+  add(g, tube(1, 12), '#7dd3fc', [0, 1.38, 0.2], [0.38, 0.04, 0.46]);
+  add(g, box(), white, [0, 2.0, -0.55], [1.1, 1.25, 0.4]);
+  add(g, box(), tint(white, -0.08), [0, 2.68, -0.55], [1.2, 0.12, 0.48]);
+  add(g, box(), '#c9ced6', [0.35, 2.4, -0.32], [0.24, 0.08, 0.08]);
+  // portátil de la reunión y papel higiénico de estandarte
+  add(g, box(), '#2b2f36', [0, 1.62, 0.7], [0.8, 0.06, 0.5]);
+  add(g, box(), '#2b2f36', [0, 1.92, 0.96], [0.8, 0.55, 0.06], [0.2, 0, 0]);
+  add(g, box(), '#5ad1ff', [0, 1.92, 0.92], [0.68, 0.43, 0.02], [0.2, 0, 0]);
+  add(g, box(), '#8a5a35', [-0.75, 2.1, -0.5], [0.08, 2.4, 0.08]);
+  add(g, tube(1, 10), '#ffffff', [-0.75, 3.3, -0.5], [0.3, 0.34, 0.3], [0, 0, Math.PI / 2]);
+  add(g, box(), '#ffffff', [-0.75, 2.95, -0.22], [0.3, 0.55, 0.03], [-0.25, 0, 0]);
+}
+
+const VEHICLE_MODELS = { apache, motorcycle, cart, influencer, coffee, toilet };
+
 export function buildCharacter(avatar: Avatar): Group {
   const root = new Group();
   if (avatar.sex === 'nonbinary') {
-    (avatar.vehicle === 'apache' ? apache : motorcycle)(root);
+    VEHICLE_MODELS[avatar.vehicle](root);
     return root;
   }
   const colors: Colors = {

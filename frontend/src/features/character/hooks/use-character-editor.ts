@@ -4,7 +4,7 @@ import { fetchMyAvatar, saveMyAvatar } from '@/features/character/apis/character
 import { useSession } from '@/shared/hooks/use-session';
 import { useShopState } from '@/shared/hooks/use-shop-state';
 import { itemId, type ShopKind } from '@/shared/models/shop';
-import { DEFAULT_HUMAN, randomHuman, type Avatar, type HumanAvatar, type Sex, type Vehicle } from '@/shared/models/avatar';
+import { DEFAULT_HUMAN, randomHuman, type Avatar, type HumanAvatar, type Sex, type Vehicle, VEHICLES } from '@/shared/models/avatar';
 
 export function useCharacterEditor() {
   const { user } = useSession();
@@ -93,7 +93,7 @@ export function useCharacterEditor() {
 
     randomize: () => {
       if (draft?.sex === 'nonbinary') {
-        const v: Vehicle = Math.random() < 0.5 ? 'apache' : 'motorcycle';
+        const v: Vehicle = VEHICLES[Math.floor(Math.random() * VEHICLES.length)]!;
         setLastVehicle(v);
         edit({ sex: 'nonbinary', vehicle: v });
       } else {
