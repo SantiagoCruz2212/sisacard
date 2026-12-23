@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { lazy, Suspense, useId } from 'react';
 import { skinLook, type Pattern, type Weapon } from '@/shared/models/loot';
 
 /** Generador determinista: la misma copia siempre tiene los mismos rayones y manchas. */
@@ -45,8 +45,21 @@ interface SkinArtProps {
   className?: string;
 }
 
+const Skin3D = lazy(() => import('@/shared/ui/skin-3d'));
+// Sin WebGL (o en las pruebas) se usa el dibujo plano.
+const has3D = typeof WebGL2RenderingContext !== 'undefined';
+
 /** Arma low-poly con el diseño de la skin; a más desgaste, menos color y más rayones. */
-export function SkinArt({ skinId, wear, seed, className }: SkinArtProps) {
+export function SkinArt(props: SkinArtProps) {
+  if (!has3D) return <FlatSkin {...props} />;
+  return (
+    <Suspense fallback={<FlatSkin {...props} />}>
+      <Skin3D {...props} />
+    </Suspense>
+  );
+}
+
+function FlatSkin({ skinId, wear, seed, className }: SkinArtProps) {
   const id = useId().replace(/:/g, '');
   const { weapon, pattern, colors } = skinLook(skinId);
   const shape = SHAPES[weapon] ?? REVOLVER;

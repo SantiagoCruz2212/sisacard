@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PokerTable } from '@/features/room/components/poker-table';
@@ -7,11 +6,10 @@ import { Smoke } from '@/features/room/components/smoke';
 import { useDeathEffects } from '@/features/room/hooks/use-death-effects';
 import { useSeatTransitions } from '@/features/room/hooks/use-seat-transitions';
 import type { RoomState } from '@/shared/models/realtime';
-import { http } from '@/shared/lib/http';
 import { playEngine } from '@/shared/lib/sound-effects';
 import { useSoundStore } from '@/shared/lib/sound-store';
 import type { LootItem } from '@/shared/models/loot';
-import { SkinArt } from '@/shared/ui/skin-art';
+import { useEquippedSkins } from '@/shared/hooks/use-equipped-skins';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { activePlayerId, seatInfo } from '@/shared/utils/seat-info';
 
@@ -24,15 +22,6 @@ function seatPosition(index: number, total: number, meIndex: number) {
 }
 
 /** Desplazamiento (px) hacia afuera de la mesa: de ahí llegan los que entran y hacia allá se van los que salen. */
-/** Arma equipada de cada jugador (colección de las cajas). */
-function useEquippedSkins() {
-  return useQuery({
-    queryKey: ['equipped'],
-    queryFn: () => http<{ equipped: Record<string, LootItem> }>('/api/games/loot/equipped').then((r) => r.equipped),
-    refetchInterval: 15_000,
-  }).data;
-}
-
 function outward(pos: { left: number; top: number }): CSSProperties {
   const vx = pos.left - 50;
   const vy = (pos.top - 50) * 1.6;
@@ -90,11 +79,11 @@ function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, f
             motion="idle"
             walking={walking}
             framing="seat"
+            held={skin}
             seated={seated}
             empty={dead}
             facing={walking ? (motion === 'enter' ? 1 : -1) * (pos.left > 50 ? -1.5 : 1.5) : ((50 - pos.left) / 50) * 0.9}
           />
-          {skin && !dead && <SkinArt skinId={skin.skinId} wear={skin.wear} seed={skin.seed} className="absolute -right-4 bottom-1 w-10 drop-shadow" />}
         </div>
         <div className="-mt-1 flex items-center gap-1 whitespace-nowrap rounded-full border border-line bg-card px-2 py-0.5 text-xs">
           {player.id === hostId && <span>👑</span>}
@@ -107,13 +96,13 @@ function SeatView({ player, hostId, meId, size, pos, label, dim, active, dead, f
 }
 
 /** Quien pierde o muere cae sobre la mesa, delante de su silla vacía. */
-function Corpse({ player, pos, size, fresh }: { player: Seat; pos: { left: number; top: number }; size: number; fresh: boolean }) {
+function Corpse({ player, pos, size, fresh, skin }: { player: Seat; pos: { left: number; top: number }; size: number; fresh: boolean; skin?: LootItem }) {
   const onTable = { left: pos.left + (50 - pos.left) * 0.42, top: pos.top + (50 - pos.top) * 0.5 };
   return (
     <div className="pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2" style={{ left: `${onTable.left}%`, top: `${onTable.top}%` }}>
       <div className={`relative ${fresh ? 'corpse-fall' : ''}`} style={outward(pos)}>
         <Smoke fresh={fresh} />
-        <LowPolyAvatar avatar={player.avatar} size={size * 1.55} label={`${player.username} 💀`} framing="corpse" facing={pos.left > 50 ? -1.35 : 1.35} />
+        <LowPolyAvatar avatar={player.avatar} held={skin} size={size * 1.55} label={`${player.username} 💀`} framing="corpse" facing={pos.left > 50 ? -1.35 : 1.35} />
       </div>
     </div>
   );
@@ -159,7 +148,7 @@ export function TableScene({ room, meId }: { room: RoomState; meId: string }) {
         })}
 
         {room.players.map((p, i) =>
-          dead.has(p.id) ? <Corpse key={`corpse-${p.id}`} player={p} pos={seatPosition(i, total, meIndex)} size={avatarSize} fresh={fresh.has(p.id)} /> : null,
+          dead.has(p.id) ? <Corpse key={`corpse-${p.id}`} player={p} pos={seatPosition(i, total, meIndex)} size={avatarSize} fresh={fresh.has(p.id)} skin={skins?.[p.id]} /> : null,
         )}
 
         {/* quienes acaban de irse: salen caminando de la mesa */}

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { Avatar } from '@/shared/models/avatar';
 import { ASPECT, drawCharacter } from '@/shared/three/renderer';
+import type { HeldSkin } from '@/shared/three/weapons';
 
 export interface Character3DProps {
   avatar: Avatar;
@@ -14,15 +15,17 @@ export interface Character3DProps {
   framing?: 'bust' | 'full' | 'seat' | 'corpse';
   /** Con `framing="seat"`: sentado o de pie; el cambio se anima. */
   seated?: boolean;
+  /** Objeto equipado. */
+  held?: HeldSkin;
   /** Solo la silla. */
   empty?: boolean;
 }
 
-export default function Character3D({ avatar, size, label, className = '', motion = 'static', facing, walking = false, framing = 'bust', seated = true, empty = false }: Character3DProps) {
+export default function Character3D({ avatar, size, label, className = '', motion = 'static', facing, walking = false, framing = 'bust', seated = true, empty = false, held }: Character3DProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   // Lo que cambia a menudo se lee desde el bucle, sin reiniciarlo.
-  const live = useRef({ avatar, facing, walking, seated, empty });
-  live.current = { avatar, facing, walking, seated, empty };
+  const live = useRef({ avatar, facing, walking, seated, empty, held });
+  live.current = { avatar, facing, walking, seated, empty, held };
   // Avance entre de pie (0) y sentado (1); sobrevive a los reinicios del bucle.
   const sit = useRef(seated ? 1 : 0);
   const redraw = useRef(() => {});
@@ -43,7 +46,7 @@ export default function Character3D({ avatar, size, label, className = '', motio
 
     const draw = (now: number) => {
       const t = now / 1000;
-      const { avatar, facing, walking, seated, empty } = live.current;
+      const { avatar, facing, walking, seated, empty, held } = live.current;
       const goal = seated ? 1 : 0;
       sit.current = calm ? goal : sit.current + Math.max(-0.08, Math.min(0.08, goal - sit.current));
       const base = facing ?? 0.35;
@@ -59,7 +62,7 @@ export default function Character3D({ avatar, size, label, className = '', motio
         const diff = Math.atan2(Math.sin(target - yaw), Math.cos(target - yaw));
         yaw += diff * 0.25;
       }
-      drawCharacter(ctx, avatar, { yaw, walk: walking && !calm ? t * 11 : null, time: calm ? 0 : t, framing, sit: framing === 'seat' ? sit.current : undefined, empty });
+      drawCharacter(ctx, avatar, { yaw, walk: walking && !calm ? t * 11 : null, time: calm ? 0 : t, framing, sit: framing === 'seat' ? sit.current : undefined, empty, held });
     };
 
     const loop = (now: number) => {
@@ -127,7 +130,7 @@ export default function Character3D({ avatar, size, label, className = '', motio
   }, [motion, framing, size, walking]);
 
   // Sin animación hay que repintar a mano cuando cambia el personaje o hacia dónde mira.
-  useEffect(() => redraw.current(), [avatar, facing, seated, empty]);
+  useEffect(() => redraw.current(), [avatar, facing, seated, empty, held]);
 
   const ratio = Math.min(2, window.devicePixelRatio || 1);
   const aspect = framing === 'corpse' ? 0.6 : ASPECT;

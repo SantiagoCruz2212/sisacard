@@ -1,8 +1,9 @@
 // Un único motor WebGL para todos los personajes: dibuja cada uno y lo copia a su propio canvas 2D,
 // así puede haber decenas en pantalla (tienda, mesa) sin agotar los contextos del navegador.
-import { DirectionalLight, Group, HemisphereLight, OrthographicCamera, Scene, WebGLRenderer } from 'three';
+import { Box3, DirectionalLight, Group, HemisphereLight, OrthographicCamera, Scene, Vector3, WebGLRenderer } from 'three';
 import type { Avatar } from '@/shared/models/avatar';
 import { buildCharacter } from '@/shared/three/model';
+import { buildWeapon, centered, equipWeapon, type HeldSkin } from '@/shared/three/weapons';
 import { add, shapes } from '@/shared/three/parts';
 
 const MAX_W = 512;
@@ -20,6 +21,8 @@ export interface Pose {
   framing: 'bust' | 'full' | 'seat' | 'corpse';
   /** 0 = de pie, 1 = sentado. */
   sit?: number;
+  /** Objeto equipado de las cajas. */
+  held?: HeldSkin;
   /** Solo la silla (quien ocupaba el puesto murió). */
   empty?: boolean;
 }
@@ -59,12 +62,13 @@ function buildBlood() {
   return g;
 }
 
-function modelFor(avatar: Avatar) {
-  const key = JSON.stringify(avatar);
+function modelFor(avatar: Avatar, held?: HeldSkin) {
+  const key = JSON.stringify([avatar, held?.skinId, held?.wear, held?.seed]);
   let model = models.get(key);
   if (!model) {
     if (models.size > 150) models.delete(models.keys().next().value as string);
     models.set(key, (model = buildCharacter(avatar)));
+    if (held) equipWeapon(model, held);
   }
   return model;
 }
@@ -122,7 +126,7 @@ export function drawCharacter(target: CanvasRenderingContext2D, avatar: Avatar, 
   camera.lookAt(0, center, 0);
   camera.updateProjectionMatrix();
 
-  const model = modelFor(avatar);
+  const model = modelFor(avatar, pose.held);
   poseModel(model, avatar, pose);
   const stage = new Group();
   if (corpse) {
@@ -149,6 +153,35 @@ export function drawCharacter(target: CanvasRenderingContext2D, avatar: Avatar, 
   renderer.render(scene, camera);
   scene.remove(stage);
   stage.clear();
+  target.clearRect(0, 0, target.canvas.width, target.canvas.height);
+  target.drawImage(renderer.domElement, 0, MAX_H - height, width, height, 0, 0, target.canvas.width, target.canvas.height);
+}
+
+/** Exhibe un objeto de las cajas, encuadrado para llenar el lienzo. */
+export function drawWeapon(target: CanvasRenderingContext2D, skin: HeldSkin) {
+  renderer ??= setup();
+  const width = Math.min(MAX_W, target.canvas.width);
+  const height = Math.min(MAX_H, target.canvas.height);
+  const item = centered(buildWeapon(skin));
+  const stage = new Group();
+  stage.add(item);
+  stage.rotation.set(0.18, -0.45, 0.28);
+  stage.updateMatrixWorld(true);
+  const bounds = new Box3().setFromObject(stage);
+  const size = bounds.getSize(new Vector3());
+  const center = bounds.getCenter(new Vector3());
+  const half = Math.max(size.y / 2, (size.x / 2) * (height / width)) * 1.08;
+  camera.left = -half * (width / height);
+  camera.right = half * (width / height);
+  camera.top = half;
+  camera.bottom = -half;
+  camera.position.set(center.x, center.y, 10);
+  camera.lookAt(center);
+  camera.updateProjectionMatrix();
+  scene.add(stage);
+  renderer.setViewport(0, 0, width, height);
+  renderer.render(scene, camera);
+  scene.remove(stage);
   target.clearRect(0, 0, target.canvas.width, target.canvas.height);
   target.drawImage(renderer.domElement, 0, MAX_H - height, width, height, 0, 0, target.canvas.width, target.canvas.height);
 }

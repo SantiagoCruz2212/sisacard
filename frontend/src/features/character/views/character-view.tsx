@@ -20,6 +20,8 @@ import {
 import { Button } from '@/shared/ui/button';
 import { playEngine } from '@/shared/lib/sound-effects';
 import { useSoundStore } from '@/shared/lib/sound-store';
+import { useEquippedSkins } from '@/shared/hooks/use-equipped-skins';
+import { useSession } from '@/shared/hooks/use-session';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { SoundToggle } from '@/shared/ui/sound-toggle';
 import { Page } from '@/shared/ui/page';
@@ -28,6 +30,8 @@ export function CharacterView() {
   const { t } = useTranslation();
   const editor = useCharacterEditor();
   const { draft, human, change } = editor;
+  const { user } = useSession();
+  const held = useEquippedSkins()?.[user?.id ?? ''];
 
   return (
     <Page>
@@ -54,7 +58,7 @@ export function CharacterView() {
                 if (editor.vehicle && !useSoundStore.getState().muted) playEngine(editor.vehicle, 1.6);
               }}
             >
-              <LowPolyAvatar avatar={draft} size={190} label={editor.username} motion="turntable" framing="full" />
+              <LowPolyAvatar avatar={draft} held={held} size={190} label={editor.username} motion="turntable" framing="full" />
               <span className="rounded-full bg-black/60 px-3 py-0.5 text-sm text-white">{editor.username}</span>
             </div>
 

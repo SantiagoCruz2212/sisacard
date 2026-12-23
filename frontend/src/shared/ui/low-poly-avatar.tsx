@@ -1160,6 +1160,7 @@ interface LowPolyAvatarProps {
   motion?: Character3DProps['motion'];
   seated?: boolean;
   empty?: boolean;
+  held?: Character3DProps['held'];
   /** Hacia dónde mira, en radianes (0 = de frente). */
   facing?: number;
   walking?: boolean;

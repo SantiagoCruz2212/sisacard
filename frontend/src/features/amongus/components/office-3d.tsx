@@ -7,6 +7,8 @@ import { useSoundStore } from '@/shared/lib/sound-store';
 import { buildCharacter } from '@/shared/three/model';
 import { add, group, material, shapes } from '@/shared/three/parts';
 import { poseModel } from '@/shared/three/renderer';
+import { equipWeapon } from '@/shared/three/weapons';
+import { useEquippedSkins } from '@/shared/hooks/use-equipped-skins';
 import type { Avatar } from '@/shared/models/avatar';
 import type { AmongUsView } from '@/shared/models/realtime';
 
@@ -36,8 +38,9 @@ export default function Office3D({ view, meId, avatarOf }: Office3DProps) {
   const host = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const fog = useRef<HTMLDivElement>(null);
-  const live = useRef({ view, meId, avatarOf });
-  live.current = { view, meId, avatarOf };
+  const skins = useEquippedSkins();
+  const live = useRef({ view, meId, avatarOf, skins });
+  live.current = { view, meId, avatarOf, skins };
 
   useEffect(() => {
     const box = host.current!;
@@ -84,10 +87,12 @@ export default function Office3D({ view, meId, avatarOf }: Office3DProps) {
     });
 
     const actorFor = (id: string, avatar: Avatar, ghost: boolean) => {
-      const key = `${JSON.stringify(avatar)}${ghost}`;
+      const held = live.current.skins?.[id];
+      const key = `${JSON.stringify(avatar)}${ghost}${held?.id}`;
       let actor = actors.get(id);
       if (actor && actor.key === key) return actor;
       const model = buildCharacter(avatar);
+      if (held) equipWeapon(model, held);
       model.scale.setScalar(SCALE);
       if (ghost) model.traverse((part) => part instanceof Mesh && (part.material = material('#cfe8ff', 0.35)));
       if (actor) scene.remove(actor.model);
