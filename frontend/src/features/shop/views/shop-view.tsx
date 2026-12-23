@@ -9,7 +9,7 @@ import { Button } from '@/shared/ui/button';
 import { DealBadge } from '@/shared/ui/deal-badge';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { Page } from '@/shared/ui/page';
-import { Coins } from '@/shared/ui/coins';
+import { Coins, ZorraCoin } from '@/shared/ui/coins';
 
 /** Tienda de objetos: se pagan con las monedas que se ganan jugando. */
 export function ShopView() {
@@ -45,7 +45,8 @@ export function ShopView() {
       <div>
         <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-2xl font-semibold">{t('shop.title')}</h1>
-          <span className="rounded-full bg-hover px-3 py-1 text-sm font-semibold">{t('shop.coins', { count: shop?.coins ?? 0 })}</span>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-hover px-3 py-1 text-sm font-semibold"><ZorraCoin />
+            {t('shop.coins', { count: shop?.coins ?? 0 })}</span>
         </div>
         <p className="mb-4 text-sm text-muted">{t('shop.help')}</p>
         {shop && (

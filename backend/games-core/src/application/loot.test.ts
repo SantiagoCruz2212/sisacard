@@ -64,7 +64,7 @@ describe('cajas y mercado', () => {
     expect(wallet.balance('b')).toBe(180);
 
     const again = service.offer(ana, { toId: 'b', giveItems: [theirs.id], getItems: [], giveCoins: 9999, getCoins: 0 }).trades[0]!;
-    expect(() => service.respond(beto, again.id, 'accept')).toThrow('monedas');
+    expect(() => service.respond(beto, again.id, 'accept')).toThrow('ZorraCoins');
     expect(service.state(ana).items.map((i) => i.id)).toEqual([theirs.id]);
   });
 });

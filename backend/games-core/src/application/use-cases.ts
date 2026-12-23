@@ -319,7 +319,7 @@ export class BuyItem {
     const item = findItem(rawItemId);
     if (!item) throw new DomainError('Objeto desconocido');
     if (usableItems(this.wallet, userId).includes(item.id)) throw new DomainError('Ya tienes ese objeto');
-    if (!this.wallet.purchase(userId, item.id, item.price)) throw new DomainError('No te alcanzan las monedas');
+    if (!this.wallet.purchase(userId, item.id, item.price)) throw new DomainError('No te alcanzan las ZorraCoins');
     return shopView(this.wallet, userId);
   }
 }
@@ -331,7 +331,7 @@ export class BuyCombo {
     const offer = comboOffers(usableItems(this.wallet, userId), Date.now()).find((c) => c.id === comboId);
     if (!offer) throw new DomainError('Combo desconocido');
     if (!offer.missing.length) throw new DomainError('Ya tienes todo este combo');
-    if (!this.wallet.purchaseMany(userId, offer.missing, offer.price)) throw new DomainError('No te alcanzan las monedas');
+    if (!this.wallet.purchaseMany(userId, offer.missing, offer.price)) throw new DomainError('No te alcanzan las ZorraCoins');
     return shopView(this.wallet, userId);
   }
 }
@@ -412,7 +412,7 @@ export class BuyBattlePass {
 
   execute(userId: string) {
     if (this.wallet.owned(userId).includes(PASS_ID)) throw new DomainError('Ya tienes el pase de batalla');
-    if (!this.wallet.purchase(userId, PASS_ID, PASS_PRICE)) throw new DomainError('No te alcanzan las monedas');
+    if (!this.wallet.purchase(userId, PASS_ID, PASS_PRICE)) throw new DomainError('No te alcanzan las ZorraCoins');
     return shopView(this.wallet, userId);
   }
 }

@@ -70,7 +70,7 @@ describe('monedas y tienda', () => {
     const wallet = new FakeWallet();
     const buy = new BuyItem(wallet);
     const crown = SHOP_ITEMS.find((i) => i.id === 'hat:crown')!;
-    expect(() => buy.execute('u', 'hat:crown')).toThrow('monedas');
+    expect(() => buy.execute('u', 'hat:crown')).toThrow('ZorraCoins');
     wallet.credit('u', 300);
     expect(buy.execute('u', 'hat:crown').coins).toBe(300 - crown.price);
     expect(() => buy.execute('u', 'hat:crown')).toThrow('Ya tienes');
@@ -104,7 +104,7 @@ describe('monedas y tienda', () => {
     expect(PASS_TIERS).toHaveLength(10);
     const wallet = new FakeWallet();
     const buyPass = new BuyBattlePass(wallet);
-    expect(() => buyPass.execute('u')).toThrow('monedas');
+    expect(() => buyPass.execute('u')).toThrow('ZorraCoins');
     wallet.credit('u', 150);
     wallet.addXp('u', 250); // nivel 2
     const view = buyPass.execute('u');

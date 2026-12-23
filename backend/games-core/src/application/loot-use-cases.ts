@@ -58,7 +58,7 @@ export class LootService {
     const qty = int(body.qty ?? 1, 1, 20, 'Cantidad');
     const lootCase = body.key ? null : caseById(body.caseId);
     const thing = lootCase ? `case:${lootCase.id}` : 'key';
-    if (!this.loot.buySupplies(user.id, [[thing, qty]], (lootCase?.price ?? KEY_PRICE) * qty)) throw new DomainError('No tienes suficientes monedas');
+    if (!this.loot.buySupplies(user.id, [[thing, qty]], (lootCase?.price ?? KEY_PRICE) * qty)) throw new DomainError('No tienes suficientes ZorraCoins');
     return this.state(user);
   }
 
@@ -66,7 +66,7 @@ export class LootService {
     const pack = packOffers(Date.now()).find((p) => p.id === packId);
     if (!pack) throw new DomainError('Ese combo no existe');
     const supplies: [string, number][] = [...Object.entries(pack.cases).map(([id, n]): [string, number] => [`case:${id}`, n]), ['key', pack.keys]];
-    if (!this.loot.buySupplies(user.id, supplies, pack.price)) throw new DomainError('No tienes suficientes monedas');
+    if (!this.loot.buySupplies(user.id, supplies, pack.price)) throw new DomainError('No tienes suficientes ZorraCoins');
     return this.state(user);
   }
 
@@ -106,7 +106,7 @@ export class LootService {
   buyListing(user: Player, listingId: unknown) {
     this.loot.remember(user.id, user.username);
     const result = this.loot.buyListing(user.id, String(listingId));
-    if (result === 'funds') throw new DomainError('No tienes suficientes monedas');
+    if (result === 'funds') throw new DomainError('No tienes suficientes ZorraCoins');
     if (result === 'gone') throw new DomainError('Ese objeto ya no está a la venta');
     return this.market();
   }
@@ -139,7 +139,7 @@ export class LootService {
   respond(user: Player, tradeId: string, action: unknown) {
     if (action !== 'accept' && action !== 'reject' && action !== 'cancel') throw new DomainError('Acción inválida');
     const result = this.loot.respondTrade(user.id, tradeId, action as TradeAction);
-    if (result === 'funds') throw new DomainError('No hay monedas suficientes para completar el intercambio');
+    if (result === 'funds') throw new DomainError('No hay ZorraCoins suficientes para completar el intercambio');
     if (result === 'items') throw new DomainError('Algún objeto ya no está disponible');
     if (result !== 'ok') throw new DomainError('Ese intercambio ya no está disponible');
     return this.tradeBoard(user);
