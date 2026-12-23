@@ -20,6 +20,7 @@ import { Button } from '@/shared/ui/button';
 import { playEngine } from '@/shared/lib/sound-effects';
 import { useSoundStore } from '@/shared/lib/sound-store';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
+import { SoundToggle } from '@/shared/ui/sound-toggle';
 import { Page } from '@/shared/ui/page';
 
 export function CharacterView() {
@@ -30,7 +31,10 @@ export function CharacterView() {
   return (
     <Page>
       <div>
-        <h1 className="mb-4 text-2xl font-semibold">{t('character.title')}</h1>
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">{t('character.title')}</h1>
+          <SoundToggle />
+        </div>
         {editor.isLoading || !draft || !editor.sex ? (
           <p className="text-sm text-muted">{t('common.loading')}</p>
         ) : (
