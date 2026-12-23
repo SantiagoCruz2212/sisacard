@@ -9,6 +9,15 @@ export interface ShopItem {
   price: number;
 }
 
+export interface ShopComboOffer {
+  id: string;
+  items: string[];
+  missing: string[];
+  regular: number;
+  price: number;
+  featured: boolean;
+}
+
 export interface PassTier {
   tier: number;
   kind: ShopKind;
@@ -22,6 +31,8 @@ export interface ShopState {
   /** Objetos que ya se pueden usar (comprados o desbloqueados con el pase). */
   owned: string[];
   items: ShopItem[];
+  combos: ShopComboOffer[];
+  dealEndsAt: number;
   xp: number;
   level: number;
   xpPerLevel: number;

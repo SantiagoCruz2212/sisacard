@@ -105,11 +105,12 @@ export class SqliteLootRepository implements LootRepository {
     return { keys, cases };
   }
 
-  buySupply(userId: string, thing: string, qty: number, cost: number) {
+  buySupplies(userId: string, supplies: [string, number][], cost: number) {
     return this.atomic(
       () => {
         if (!this.pay(userId, cost)) return false;
-        this.db.prepare('INSERT INTO loot_supplies (user_id, thing, qty) VALUES (?, ?, ?) ON CONFLICT(user_id, thing) DO UPDATE SET qty = qty + excluded.qty').run(userId, thing, qty);
+        const add = this.db.prepare('INSERT INTO loot_supplies (user_id, thing, qty) VALUES (?, ?, ?) ON CONFLICT(user_id, thing) DO UPDATE SET qty = qty + excluded.qty');
+        for (const [thing, qty] of supplies) add.run(userId, thing, qty);
         return true;
       },
       (done) => done,

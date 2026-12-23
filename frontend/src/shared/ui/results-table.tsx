@@ -13,7 +13,7 @@ const MEDALS: Record<number, string> = { 1: '🥇', 2: '🥈', 3: '🥉' };
 export function ResultsTable({ rows, meId }: { rows: ResultRow[]; meId: string }) {
   const { t } = useTranslation();
   return (
-    <div className="mt-3.5 text-left">
+    <div className="stagger mt-3.5 text-left">
       <h3 className="mb-1 text-sm font-semibold text-muted">{t('results.title')}</h3>
       {rows.map((r) => (
         <div

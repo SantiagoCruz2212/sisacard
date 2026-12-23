@@ -41,7 +41,8 @@ export interface LootRepository {
   remember(userId: string, username: string): void;
   players(): { id: string; username: string }[];
   holdings(userId: string): { keys: number; cases: Record<string, number> };
-  buySupply(userId: string, thing: string, qty: number, cost: number): boolean;
+  /** Compra cajas y llaves de una vez: [cosa, cantidad]. */
+  buySupplies(userId: string, supplies: [string, number][], cost: number): boolean;
   openCase(userId: string, caseId: string, item: LootItem): boolean;
   items(userId: string): OwnedItem[];
   equip(userId: string, itemId: string | null): boolean;

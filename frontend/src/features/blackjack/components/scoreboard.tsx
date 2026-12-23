@@ -29,7 +29,7 @@ export function Scoreboard({ view, meId }: { view: BlackjackView; meId: string }
                 <span className={busted ? 'text-bad' : isTurn ? 'text-primary' : ''}>{t(`blackjack.status.${p.status}`)}</span>
               </span>
             </div>
-            <div className="flex items-center gap-1.5">
+            <div className="deal-row flex items-center gap-1.5">
               {p.cards.map((c) => (
                 <PlayingCard key={c.id} card={c} />
               ))}

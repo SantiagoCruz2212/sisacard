@@ -15,7 +15,7 @@ export function InventoryTab({ state }: { state: LootState }) {
   if (!state.items.length) return <p className="text-sm text-muted">{t('loot.emptyInventory')}</p>;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+    <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
       {state.items.map((item) => {
         const equipped = item.id === state.equippedId;
         const price = Number(prices[item.id]);

@@ -42,6 +42,35 @@ export const SHOP_ITEMS: readonly ShopItem[] = [
   item('pet', 'rabbit', 90),
   item('pet', 'parrot', 110),
   item('pet', 'dragon', 300),
+  item('hat', 'cowboy', 90),
+  item('hat', 'chef', 70),
+  item('hat', 'party', 45),
+  item('hat', 'helmet', 110),
+  item('hat', 'catears', 80),
+  item('hat', 'santa', 60),
+  item('glasses', 'heart', 70),
+  item('glasses', 'star', 90),
+  item('glasses', 'cinema', 50),
+  item('accessory', 'tie', 40),
+  item('accessory', 'flower', 35),
+  item('accessory', 'mask', 55),
+  item('pet', 'fox', 120),
+  item('pet', 'frog', 80),
+  item('pet', 'penguin', 100),
+];
+
+export interface ShopCombo {
+  id: string;
+  items: string[];
+}
+
+export const COMBOS: readonly ShopCombo[] = [
+  { id: 'western', items: ['hat:cowboy', 'accessory:tie', 'pet:fox'] },
+  { id: 'rockstar', items: ['hair:mohawk', 'glasses:star', 'accessory:earring'] },
+  { id: 'party', items: ['hat:party', 'glasses:heart', 'accessory:bowtie'] },
+  { id: 'xmas', items: ['hat:santa', 'accessory:scarf', 'pet:penguin'] },
+  { id: 'gamer', items: ['accessory:headphones', 'glasses:cinema', 'pet:frog'] },
+  { id: 'royalty', items: ['hat:crown', 'clothes:suit', 'accessory:necklace', 'pet:dragon'] },
 ];
 
 export const findItem = (id: unknown) => SHOP_ITEMS.find((i) => i.id === id);

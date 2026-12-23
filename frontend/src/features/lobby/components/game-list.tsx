@@ -15,7 +15,7 @@ export function GameList({ onCreateRoom }: { onCreateRoom: (game: GameId) => voi
   return (
     <section>
       <h2 className="mb-3 text-lg font-semibold">{t('lobby.games')}</h2>
-      <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
+      <div className="stagger divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
         {games.map((g) => {
           const Icon = GAME_ICON[g.id];
           return (

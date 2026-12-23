@@ -5,6 +5,8 @@ export interface LootState {
   coins: number;
   keyPrice: number;
   cases: { id: string; price: number }[];
+  packs: { id: string; cases: Record<string, number>; keys: number; regular: number; price: number; featured: boolean }[];
+  dealEndsAt: number;
   holdings: { keys: number; cases: Record<string, number> };
   items: (LootItem & { listed: boolean })[];
   equippedId: string | null;
@@ -49,6 +51,7 @@ export const lootApi = {
   state: () => http<LootState>('/api/games/loot/me'),
   buy: (body: { caseId: string } | { key: true }) => post<LootState>('/loot/buy', body),
   open: (caseId: string) => post<{ item: LootItem; state: LootState }>('/loot/open', { caseId }),
+  buyPack: (packId: string) => post<LootState>('/loot/pack', { packId }),
   equip: (itemId: string | null) => post<LootState>('/loot/equip', { itemId }),
   market: () => http<{ listings: Listing[] }>('/api/games/market'),
   sell: (body: { itemId: string; price: number }) => post('/market/sell', body),

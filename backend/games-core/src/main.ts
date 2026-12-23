@@ -6,6 +6,7 @@ import { DEV_GATEWAY_SECRET } from '@sisacard/contracts';
 import { RecordGameStats } from './application/record-game-stats.js';
 import {
   BuyBattlePass,
+  BuyCombo,
   BuyItem,
   CreateRoom,
   GetAvatar,
@@ -103,6 +104,7 @@ const httpApp = createHttpApp({
   getShop: new GetShop(wallet),
   buyItem: new BuyItem(wallet),
   buyPass: new BuyBattlePass(wallet),
+  buyCombo: new BuyCombo(wallet),
   loot: new LootService(new SqliteLootRepository(`${dataDir.replace(/[\\/]+$/, '')}/games.db`), wallet),
   gatewaySecret,
 });

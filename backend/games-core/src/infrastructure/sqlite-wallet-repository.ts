@@ -58,6 +58,10 @@ export class SqliteWalletRepository implements WalletRepository {
   }
 
   purchase(userId: string, itemId: string, price: number) {
+    return this.purchaseMany(userId, [itemId], price);
+  }
+
+  purchaseMany(userId: string, itemIds: string[], price: number) {
     this.db.exec('BEGIN');
     try {
       const paid = this.db.prepare('UPDATE wallets SET coins = coins - ? WHERE user_id = ? AND coins >= ?').run(price, userId, price);
@@ -65,7 +69,8 @@ export class SqliteWalletRepository implements WalletRepository {
         this.db.exec('ROLLBACK');
         return false;
       }
-      this.db.prepare('INSERT INTO purchases (user_id, item_id, bought_at) VALUES (?, ?, ?)').run(userId, itemId, new Date().toISOString());
+      const insert = this.db.prepare('INSERT INTO purchases (user_id, item_id, bought_at) VALUES (?, ?, ?)');
+      for (const itemId of itemIds) insert.run(userId, itemId, new Date().toISOString());
       this.db.exec('COMMIT');
       return true;
     } catch (e) {

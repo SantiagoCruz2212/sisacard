@@ -36,7 +36,7 @@ export function LeaderboardView() {
                 <th className="text-right">{t('leaderboard.points')}</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="stagger">
               {entries.map((e, i) => (
                 <tr key={e.userId} className={`border-t border-line ${e.userId === meId ? 'font-semibold text-good' : ''}`}>
                   <td className="py-1.5">{MEDALS[i] ?? i + 1}</td>

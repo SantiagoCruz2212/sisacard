@@ -2,10 +2,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useShopState } from '@/shared/hooks/use-shop-state';
 import { http } from '@/shared/lib/http';
-import { buyBattlePass, buyShopItem } from '@/shared/lib/shop-api';
+import { buyBattlePass, buyShopCombo, buyShopItem } from '@/shared/lib/shop-api';
 import { DEFAULT_HUMAN, type Avatar } from '@/shared/models/avatar';
 import { isHuman, SHOP_KINDS, withItem, type ShopItem } from '@/shared/models/shop';
 import { Button } from '@/shared/ui/button';
+import { DealBadge } from '@/shared/ui/deal-badge';
 import { LowPolyAvatar } from '@/shared/ui/low-poly-avatar';
 import { Page } from '@/shared/ui/page';
 import { Coins } from '@/shared/ui/coins';
@@ -29,6 +30,11 @@ export function ShopView() {
     onSuccess: (state) => queryClient.setQueryData(['shop', userId], state),
   });
 
+  const buyCombo = useMutation({
+    mutationFn: buyShopCombo,
+    onSuccess: (state) => queryClient.setQueryData(['shop', userId], state),
+  });
+
   const mine = avatarQuery.data;
   // Vista previa sobre tu personaje (si eres no binario, sobre uno de muestra).
   const base = isHuman(mine) ? mine : DEFAULT_HUMAN;
@@ -42,6 +48,40 @@ export function ShopView() {
           <span className="rounded-full bg-hover px-3 py-1 text-sm font-semibold">{t('shop.coins', { count: shop?.coins ?? 0 })}</span>
         </div>
         <p className="mb-4 text-sm text-muted">{t('shop.help')}</p>
+        {shop && (
+          <section className="mb-6">
+            <h2 className="mb-3 text-lg font-semibold">{t('deals.combos')}</h2>
+            <div className="stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {[...shop.combos]
+                .sort((a, b) => Number(b.featured) - Number(a.featured))
+                .map((combo) => {
+                  const look = shop.items.filter((i) => combo.items.includes(i.id)).reduce(withItem, base);
+                  const done = combo.missing.length === 0;
+                  return (
+                    <div key={combo.id} className={`lift flex flex-col items-center gap-2 rounded-2xl border bg-card p-3 text-center ${combo.featured ? 'border-primary ring-1 ring-primary' : 'border-line'}`}>
+                      <b>{t(`deals.combo.${combo.id as 'western'}`)}</b>
+                      {combo.featured && <span className="text-xs font-medium text-primary">{t('deals.today')}</span>}
+                      <div className="rounded-lg bg-table p-1">
+                        <LowPolyAvatar avatar={look} size={96} label={combo.id} />
+                      </div>
+                      <span className="text-xs text-muted">{combo.items.map((id) => (t as (key: string) => string)(`character.styles.${id.replace(':', '.')}`)).join(' + ')}</span>
+                      {done ? (
+                        <span className="text-sm text-good">{t('shop.owned')}</span>
+                      ) : (
+                        <>
+                          <DealBadge regular={combo.regular} price={combo.price} endsAt={combo.featured ? shop.dealEndsAt : undefined} />
+                          <Button variant="primary" disabled={shop.coins < combo.price || buyCombo.isPending} onClick={() => buyCombo.mutate(combo.id)}>
+                            <Coins value={combo.price} />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+            </div>
+            {buyCombo.error && <p className="mt-2 text-sm text-bad">{buyCombo.error.message}</p>}
+          </section>
+        )}
         {shop && (
           <section className="mb-6 rounded-xl border border-primary/40 p-3">
             <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
@@ -64,7 +104,7 @@ export function ShopView() {
                 <div className="h-full bg-primary transition-all" style={{ width: `${((shop.xp % shop.xpPerLevel) / shop.xpPerLevel) * 100}%` }} />
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+            <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-5">
               {shop.pass.tiers.map((tier) => (
                 <div key={tier.tier} className={`flex flex-col items-center gap-1 rounded-xl border p-2 text-center ${tier.unlocked ? 'border-good' : 'border-line opacity-80'}`}>
                   <span className="text-xs text-muted">{t('shop.pass.tier', { tier: tier.tier })}</span>
@@ -87,14 +127,14 @@ export function ShopView() {
           SHOP_KINDS.map((kind) => (
             <section key={kind} className="mb-5">
               <h3 className="mb-2 text-base font-semibold">{t(`shop.kinds.${kind}`)}</h3>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+              <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
                 {shop.items
                   .filter((i) => i.kind === kind)
                   .map((item: ShopItem) => {
                     const have = owned.has(item.id);
                     const afford = shop.coins >= item.price;
                     return (
-                      <div key={item.id} className="flex flex-col items-center gap-1 rounded-xl border border-line p-2 text-center">
+                      <div key={item.id} className="lift flex flex-col items-center gap-1 rounded-xl border border-line bg-card p-2 text-center">
                         <div className="rounded-lg bg-table p-1">
                           <LowPolyAvatar avatar={withItem(base, item)} size={84} label={item.id} />
                         </div>

@@ -2,7 +2,7 @@ import express, { type Request, type RequestHandler } from 'express';
 import { identityFromHeaders } from '@sisacard/contracts';
 import { DomainError } from '../domain/shared.js';
 import type { LootService } from '../application/loot-use-cases.js';
-import type { BuyBattlePass, BuyItem, GetAvatar, GetLeaderboard, GetPlayerStats, GetShop, UpdateAvatar } from '../application/use-cases.js';
+import type { BuyBattlePass, BuyCombo, BuyItem, GetAvatar, GetLeaderboard, GetPlayerStats, GetShop, UpdateAvatar } from '../application/use-cases.js';
 
 interface Deps {
   getStats: GetPlayerStats;
@@ -12,11 +12,12 @@ interface Deps {
   getShop: GetShop;
   buyItem: BuyItem;
   buyPass: BuyBattlePass;
+  buyCombo: BuyCombo;
   loot: LootService;
   gatewaySecret: string;
 }
 
-export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvatar, getShop, buyItem, buyPass, loot, gatewaySecret }: Deps) {
+export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvatar, getShop, buyItem, buyPass, buyCombo, loot, gatewaySecret }: Deps) {
   const app = express();
   app.use(express.json());
 
@@ -47,6 +48,7 @@ export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvata
   app.put('/avatar/me', authed((req, userId) => ({ avatar: updateAvatar.execute(userId, req.body) })));
   app.get('/shop/me', authed((_req, userId) => getShop.execute(userId)));
   app.post('/shop/buy', authed((req, userId) => buyItem.execute(userId, req.body?.itemId)));
+  app.post('/shop/combo', authed((req, userId) => buyCombo.execute(userId, req.body?.comboId)));
   app.post('/shop/pass', authed((_req, userId) => buyPass.execute(userId)));
 
   // --- cajas, mercado e intercambios ---
@@ -54,6 +56,7 @@ export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvata
   app.get('/loot/me', authed((req) => loot.state(player(req))));
   app.get('/loot/equipped', authed(() => ({ equipped: loot.equipped() })));
   app.post('/loot/buy', authed((req) => loot.buy(player(req), req.body ?? {})));
+  app.post('/loot/pack', authed((req) => loot.buyPack(player(req), req.body?.packId)));
   app.post('/loot/open', authed((req) => loot.open(player(req), req.body?.caseId)));
   app.post('/loot/equip', authed((req) => loot.equip(player(req), req.body?.itemId ?? null)));
   app.get('/market', authed(() => loot.market()));

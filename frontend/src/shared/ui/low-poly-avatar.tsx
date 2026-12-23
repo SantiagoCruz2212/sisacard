@@ -229,6 +229,61 @@ function Hat({ style, c }: { style: HumanAvatar['hat']; c: Colors }) {
           <Poly p="47,28 53,28 53,46 47,46" fill="#7d8791" />
         </>
       );
+    case 'cowboy':
+      return (
+        <>
+          <Poly p="6,28 24,24 76,24 94,28 78,36 22,36" fill={c.hat} />
+          <Poly p="28,26 32,2 44,8 50,4 56,8 68,2 72,26" fill={c.hat} />
+          <Poly p="28,26 32,2 44,8 40,26" fill={light} opacity={0.6} />
+          <Poly p="29,20 71,20 72,26 28,26" fill={dark} />
+        </>
+      );
+    case 'chef':
+      return (
+        <>
+          <Poly p={octagon(34, 6, 13)} fill="#f3f4f6" />
+          <Poly p={octagon(66, 6, 13)} fill="#f3f4f6" />
+          <Poly p={octagon(50, -4, 16)} fill="#fff" />
+          <Poly p="28,12 72,12 74,32 26,32" fill="#f3f4f6" />
+          <Poly p="26,27 74,27 74,32 26,32" fill={c.hat} />
+        </>
+      );
+    case 'party':
+      return (
+        <>
+          <Poly p="32,28 50,-30 68,28" fill={c.hat} />
+          <Poly p="50,-30 68,28 50,28" fill={dark} opacity={0.5} />
+          <Poly p="41,-1 59,-1 62,9 38,9" fill="#facc15" />
+          <Poly p={octagon(50, -30, 6)} fill={light} />
+        </>
+      );
+    case 'helmet':
+      return (
+        <>
+          <Poly p="20,38 20,18 34,2 66,2 80,18 80,38 70,26 30,26" fill={c.hat} />
+          <Poly p="20,18 34,2 50,2 40,26 30,26" fill={light} opacity={0.6} />
+          <Poly p="46,0 54,0 54,26 46,26" fill="#f3f4f6" />
+        </>
+      );
+    case 'catears':
+      return (
+        <>
+          <Poly p="22,30 22,-4 44,14" fill={c.hat} />
+          <Poly p="78,30 78,-4 56,14" fill={c.hat} />
+          <Poly p="26,22 26,5 38,15" fill="#f9a8d4" />
+          <Poly p="74,22 74,5 62,15" fill="#f9a8d4" />
+          <Poly p="22,30 36,14 64,14 78,30 66,22 34,22" fill={dark} />
+        </>
+      );
+    case 'santa':
+      return (
+        <>
+          <Poly p="24,28 34,4 56,-6 80,6 92,28 76,16 74,28" fill="#c0392b" />
+          <Poly p="56,-6 80,6 92,28 76,16" fill="#9b2c21" />
+          <Poly p="21,26 79,26 79,35 21,35" fill="#f9fafb" />
+          <Poly p={octagon(92, 31, 6)} fill="#fff" />
+        </>
+      );
     case 'headband':
       return (
         <>
@@ -284,6 +339,30 @@ function Glasses({ style }: { style: HumanAvatar['glasses'] }) {
           <Poly p="30,40 44,40 38,50 30,50" fill="#fff" opacity={0.3} />
           <polyline points="24,40 19,43" stroke="#0e7490" strokeWidth="1.6" fill="none" />
           <polyline points="76,40 81,43" stroke="#0e7490" strokeWidth="1.6" fill="none" />
+        </>
+      );
+    case 'heart':
+      return (
+        <>
+          <Poly p="28,41 33,38 38,42 43,38 48,41 38,53" fill="#f43f5e" opacity={0.85} />
+          <Poly p="52,41 57,38 62,42 67,38 72,41 62,53" fill="#f43f5e" opacity={0.85} />
+          <polyline points="48,41 52,41" {...stroke} />
+        </>
+      );
+    case 'star':
+      return (
+        <>
+          <Poly p="38,35 41,42 49,43 43,48 45,55 38,51 31,55 33,48 27,43 35,42" fill="#facc15" opacity={0.85} />
+          <Poly p="62,35 65,42 73,43 67,48 69,55 62,51 55,55 57,48 51,43 59,42" fill="#facc15" opacity={0.85} />
+          <polyline points="48,43 52,43" {...stroke} />
+        </>
+      );
+    case 'cinema':
+      return (
+        <>
+          <Poly p="24,37 76,37 76,53 56,53 50,46 44,53 24,53" fill="#f3f4f6" />
+          <Poly p="29,41 45,41 45,49 29,49" fill="#ef4444" />
+          <Poly p="55,41 71,41 71,49 55,49" fill="#22d3ee" />
         </>
       );
     case 'monocle':
@@ -519,6 +598,14 @@ function Clothes({ style, c }: { style: HumanAvatar['clothes']; c: Colors }) {
 /** Accesorios de cuello: van sobre la ropa y debajo de la cabeza. */
 function NeckWear({ style, c }: { style: HumanAvatar['accessory']; c: Colors }) {
   switch (style) {
+    case 'tie':
+      return (
+        <>
+          <Poly p="44,82 56,82 52,90 48,90" fill="#1d4ed8" />
+          <Poly p="48,90 52,90 57,112 50,120 43,112" fill="#2563eb" />
+          <Poly p="50,90 52,90 57,112 50,120" fill="#1e40af" />
+        </>
+      );
     case 'necklace':
       return (
         <>
@@ -560,6 +647,25 @@ function NeckWear({ style, c }: { style: HumanAvatar['accessory']; c: Colors }) 
 /** Accesorios de cara: van sobre la cabeza. */
 function FaceWear({ style }: { style: HumanAvatar['accessory'] }) {
   switch (style) {
+    case 'flower':
+      return (
+        <>
+          <Poly p={octagon(23, 30, 5)} fill="#f472b6" />
+          <Poly p={octagon(30, 26, 4.2)} fill="#f9a8d4" />
+          <Poly p={octagon(27, 33, 4.2)} fill="#f9a8d4" />
+          <Poly p={octagon(26, 30, 2.6)} fill="#facc15" />
+        </>
+      );
+    case 'mask':
+      return (
+        <>
+          <Poly p="30,57 50,54 70,57 66,74 50,79 34,74" fill="#8fd0e8" />
+          <polyline points="34,63 66,63" stroke="#5aa6c4" strokeWidth="1" fill="none" />
+          <polyline points="35,69 65,69" stroke="#5aa6c4" strokeWidth="1" fill="none" />
+          <polyline points="30,57 22,46" stroke="#e5e7eb" strokeWidth="1" fill="none" />
+          <polyline points="70,57 78,46" stroke="#e5e7eb" strokeWidth="1" fill="none" />
+        </>
+      );
     case 'earring':
       return (
         <>
@@ -657,6 +763,44 @@ function Pet({ kind }: { kind: HumanAvatar['pet'] }) {
           <Poly p="12,6 16,6 16,10 12,10" fill="#fff" />
           <Poly p="13,7 15,7 15,9 13,9" fill="#111" />
           <Poly p="10,28 12,34 15,28" fill="#16a34a" />
+        </>
+      );
+      break;
+    case 'fox':
+      body = (
+        <>
+          <Poly p="1,10 3,-4 11,6" fill="#ea580c" />
+          <Poly p="15,6 23,-4 25,10" fill="#ea580c" />
+          <Poly p="1,7 25,7 20,19 13,28 6,19" fill="#f97316" />
+          <Poly p="6,17 13,20 20,17 13,28" fill="#fff7ed" />
+          {eye}
+          <Poly p="16,11 18,11 18,13 16,13" fill="#111" />
+          <Poly p="11.5,25 14.5,25 13,28" fill="#111" />
+        </>
+      );
+      break;
+    case 'frog':
+      body = (
+        <>
+          <Poly p={octagon(7, 8, 5.5)} fill="#4ade80" />
+          <Poly p={octagon(19, 8, 5.5)} fill="#4ade80" />
+          <Poly p="1,11 25,11 27,21 20,28 6,28 -1,21" fill="#22c55e" />
+          <Poly p={octagon(7, 8, 2.2)} fill="#111" />
+          <Poly p={octagon(19, 8, 2.2)} fill="#111" />
+          <Poly p="6,19 20,19 17,23 9,23" fill="#14532d" />
+        </>
+      );
+      break;
+    case 'penguin':
+      body = (
+        <>
+          <Poly p="6,2 20,2 25,14 23,29 3,29 1,14" fill="#1f2937" />
+          <Poly p="8,11 13,8 18,11 20,27 6,27" fill="#f9fafb" />
+          <Poly p="8,8 11,8 11,11 8,11" fill="#fff" />
+          <Poly p="15,8 18,8 18,11 15,11" fill="#fff" />
+          <Poly p="10,13 16,13 13,17" fill="#f59e0b" />
+          <Poly p="5,29 11,29 8,32" fill="#f59e0b" />
+          <Poly p="15,29 21,29 18,32" fill="#f59e0b" />
         </>
       );
       break;

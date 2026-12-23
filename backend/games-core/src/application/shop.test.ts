@@ -15,6 +15,12 @@ class FakeWallet implements WalletRepository {
   xps = new Map<string, number>();
   xp = (u: string) => this.xps.get(u) ?? 0;
   addXp = (u: string, n: number) => void this.xps.set(u, this.xp(u) + n);
+  purchaseMany(u: string, items: string[], price: number) {
+    if (this.balance(u) < price) return false;
+    this.coins.set(u, this.balance(u) - price);
+    for (const item of items) this.items.set(u, (this.items.get(u) ?? new Set()).add(item));
+    return true;
+  }
   purchase(u: string, item: string, price: number) {
     if (this.balance(u) < price) return false;
     this.coins.set(u, this.balance(u) - price);

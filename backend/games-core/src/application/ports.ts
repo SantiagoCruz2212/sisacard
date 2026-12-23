@@ -83,6 +83,8 @@ export interface RealtimeNotifier {
 
 /** Monedas y objetos comprados de cada jugador. Síncrono, igual que el directorio de personajes. */
 export interface WalletRepository {
+  /** Compra varios objetos a la vez por un solo precio: o entran todos o ninguno. */
+  purchaseMany(userId: string, itemIds: string[], price: number): boolean;
   balance(userId: string): number;
   credit(userId: string, amount: number): void;
   owned(userId: string): string[];

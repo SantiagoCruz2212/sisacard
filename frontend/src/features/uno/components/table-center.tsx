@@ -39,7 +39,11 @@ export function TableCenter({ view, meId, seconds, onDraw, onPass }: TableCenter
           </Button>
         )}
       </div>
-      {view.top && <UnoCard card={view.top} dark={view.side === 'dark'} help={cardHelp(view.top, view.settings, t)} label={cardLabel(view.top, t)} />}
+      {view.top && (
+        <span key={JSON.stringify(view.top)} className="deal inline-flex">
+          <UnoCard card={view.top} dark={view.side === 'dark'} help={cardHelp(view.top, view.settings, t)} label={cardLabel(view.top, t)} />
+        </span>
+      )}
       <div className="flex flex-col items-center gap-2 text-sm">
         {view.settings.flip && <span className="font-semibold">{t(`uno.side.${view.side}`)}</span>}
         <span className="flex items-center gap-2">

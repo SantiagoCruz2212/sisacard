@@ -34,7 +34,7 @@ export function ChatBox({ title, messages, meId, onSend }: ChatBoxProps) {
       <div ref={box} className="mb-2.5 flex flex-1 flex-col gap-1.5 overflow-y-auto">
         {messages.length === 0 && <p className="text-sm text-muted">{t('chat.empty')}</p>}
         {messages.map((m) => (
-          <div key={m.id} className="text-sm break-words">
+          <div key={m.id} className="enter text-sm break-words">
             <b className={m.userId === meId ? 'text-good' : 'text-primary'}>{m.username}</b> {m.text}
           </div>
         ))}

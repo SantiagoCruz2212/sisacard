@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { skinLook, type Pattern } from '@/shared/models/loot';
+import { skinLook, type Pattern, type Weapon } from '@/shared/models/loot';
 
 /** Generador determinista: la misma copia siempre tiene los mismos rayones y manchas. */
 function random(seed: number) {
@@ -27,6 +27,17 @@ function PatternShapes({ pattern, color, seed }: { pattern: Pattern; color: stri
 const REVOLVER = 'M8 20 L72 20 L76 16 L98 16 L104 24 L112 26 L104 34 L108 62 L92 70 L84 46 L68 46 L62 56 L48 56 L46 42 L30 34 L8 32 Z';
 const KNIFE = 'M6 46 Q30 16 78 26 L80 22 L86 22 L86 52 L80 52 L78 46 Q40 54 6 46 Z M86 30 L112 30 L116 38 L112 48 L86 44 Z';
 
+const SHAPES: Record<Weapon, string> = {
+  revolver: REVOLVER,
+  knife: KNIFE,
+  rifle: 'M4 36 L20 32 L40 32 L42 26 L70 26 L72 32 L116 32 L116 39 L82 41 L80 48 L70 48 L64 64 L54 62 L58 46 L44 46 L30 56 L8 62 Z',
+  axe: 'M14 66 L68 24 L74 32 L20 74 Z M62 10 Q96 4 108 30 Q96 26 90 34 Q96 48 82 56 Q82 40 62 26 Z',
+  katana: 'M6 66 L28 52 L34 60 L12 74 Z M28 46 L32 42 L44 60 L40 64 Z M36 48 Q76 30 114 6 Q92 36 42 58 Z',
+  blaster: 'M16 26 L86 22 L92 28 L112 28 L112 40 L92 40 L86 46 L66 46 L60 70 L42 70 L46 46 L24 44 L16 38 Z',
+  hammer: 'M16 64 L66 32 L72 42 L24 74 Z M58 14 L86 4 L108 40 L80 52 Z',
+  bat: 'M8 62 L16 56 L24 68 L16 74 Z M18 58 Q52 38 88 14 Q106 6 112 18 Q116 28 100 36 Q62 52 24 66 Z',
+};
+
 interface SkinArtProps {
   skinId: string;
   wear: number;
@@ -38,7 +49,7 @@ interface SkinArtProps {
 export function SkinArt({ skinId, wear, seed, className }: SkinArtProps) {
   const id = useId().replace(/:/g, '');
   const { weapon, pattern, colors } = skinLook(skinId);
-  const shape = weapon === 'revolver' ? REVOLVER : KNIFE;
+  const shape = SHAPES[weapon] ?? REVOLVER;
   const r = random(seed + 7);
 
   return (

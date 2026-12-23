@@ -1,6 +1,6 @@
 // Los ids y rarezas deben coincidir con backend/games-core/src/domain/loot.ts.
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
-export type Weapon = 'revolver' | 'knife';
+export type Weapon = 'revolver' | 'knife' | 'rifle' | 'axe' | 'katana' | 'blaster' | 'hammer' | 'bat';
 export type Pattern = 'solid' | 'stripes' | 'camo' | 'fade' | 'tiger' | 'stars';
 
 export interface LootItem {
@@ -17,28 +17,56 @@ interface SkinLook {
   colors: [string, string];
 }
 
-const look = (weapon: Weapon, rarity: Rarity, pattern: Pattern, a: string, b: string): SkinLook => ({ weapon, rarity, pattern, colors: [a, b] });
+export const WEAPONS: Weapon[] = ['revolver', 'knife', 'rifle', 'axe', 'katana', 'blaster', 'hammer', 'bat'];
 
-export const SKIN_LOOKS = {
-  'revolver-coffee': look('revolver', 'common', 'solid', '#7a5233', '#4a2f1b'),
-  'revolver-paper': look('revolver', 'common', 'stripes', '#e8e4d8', '#9aa6b8'),
-  'knife-stapler': look('knife', 'common', 'solid', '#8d949c', '#4b5058'),
-  'revolver-monday': look('revolver', 'rare', 'stripes', '#3b5b8c', '#1d2a44'),
-  'knife-postit': look('knife', 'rare', 'fade', '#ffe45c', '#ff8a3d'),
-  'revolver-neon': look('revolver', 'epic', 'fade', '#19f0c8', '#c13cff'),
-  'knife-tiger': look('knife', 'legendary', 'tiger', '#f59a23', '#1d1410'),
-  'knife-galaxy': look('knife', 'mythic', 'stars', '#2a1d6e', '#d24bd0'),
-  'revolver-sand': look('revolver', 'common', 'camo', '#c9a86a', '#8a6d3b'),
-  'knife-steel': look('knife', 'common', 'solid', '#c3cad3', '#6d7682'),
-  'revolver-forest': look('revolver', 'rare', 'camo', '#4f7a3a', '#243b1d'),
-  'knife-ocean': look('knife', 'rare', 'fade', '#3fc1e0', '#123a7a'),
-  'revolver-lava': look('revolver', 'epic', 'tiger', '#ff4d1c', '#2b0d08'),
-  'knife-violet': look('knife', 'epic', 'fade', '#b57bff', '#4a1686'),
-  'revolver-gold': look('revolver', 'legendary', 'fade', '#ffe27a', '#b8860b'),
-  'knife-ruby': look('knife', 'mythic', 'stars', '#d3123f', '#4a0414'),
-} satisfies Record<string, SkinLook>;
+const FINISHES = {
+  coffee: ['common', 'solid', '#7a5233', '#4a2f1b'],
+  paper: ['common', 'stripes', '#e8e4d8', '#9aa6b8'],
+  stapler: ['common', 'solid', '#8d949c', '#4b5058'],
+  monday: ['rare', 'stripes', '#3b5b8c', '#1d2a44'],
+  postit: ['rare', 'fade', '#ffe45c', '#ff8a3d'],
+  neon: ['epic', 'fade', '#19f0c8', '#c13cff'],
+  tiger: ['legendary', 'tiger', '#f59a23', '#1d1410'],
+  galaxy: ['mythic', 'stars', '#2a1d6e', '#d24bd0'],
+  sand: ['common', 'camo', '#c9a86a', '#8a6d3b'],
+  steel: ['common', 'solid', '#c3cad3', '#6d7682'],
+  forest: ['rare', 'camo', '#4f7a3a', '#243b1d'],
+  ocean: ['rare', 'fade', '#3fc1e0', '#123a7a'],
+  lava: ['epic', 'tiger', '#ff4d1c', '#2b0d08'],
+  violet: ['epic', 'fade', '#b57bff', '#4a1686'],
+  gold: ['legendary', 'fade', '#ffe27a', '#b8860b'],
+  ruby: ['mythic', 'stars', '#d3123f', '#4a0414'],
+  bubblegum: ['common', 'solid', '#ff8ac4', '#c2457f'],
+  marble: ['common', 'camo', '#eceae6', '#a7a39c'],
+  toxic: ['rare', 'camo', '#b6ff1a', '#1f3b00'],
+  sunset: ['rare', 'fade', '#ff9d3d', '#7b2a8f'],
+  circuit: ['epic', 'stripes', '#0d3b2e', '#3dffb0'],
+  emerald: ['epic', 'fade', '#3ee08f', '#04603a'],
+  rainbow: ['legendary', 'stripes', '#ff3d6e', '#3dd5ff'],
+  phantom: ['mythic', 'stars', '#0b0b12', '#6de0ff'],
+  ice: ['common', 'fade', '#e8fbff', '#8cc9e8'],
+  carbon: ['common', 'stripes', '#33363b', '#17181b'],
+  copper: ['common', 'solid', '#c97a48', '#7c3f1e'],
+  midnight: ['rare', 'stars', '#101a44', '#3854c9'],
+  zebra: ['rare', 'tiger', '#f4f4f2', '#141414'],
+  confetti: ['epic', 'stars', '#ff5fa2', '#ffd23f'],
+  dragon: ['legendary', 'tiger', '#c3122f', '#f2b705'],
+  sakura: ['mythic', 'stars', '#f7a8c4', '#8e2f5b'],
+} satisfies Record<string, [Rarity, Pattern, string, string]>;
 
-export type SkinId = keyof typeof SKIN_LOOKS;
+export type Finish = keyof typeof FINISHES;
+
+export const SKIN_LOOKS: Record<string, SkinLook> = Object.fromEntries(
+  Object.entries(FINISHES as Record<string, [Rarity, Pattern, string, string]>).flatMap(([finish, [rarity, pattern, a, b]]) =>
+    WEAPONS.map((weapon): [string, SkinLook] => [`${weapon}-${finish}`, { weapon, rarity, pattern, colors: [a, b] }]),
+  ),
+);
+
+/** "knife-neon" → arma y acabado, para mostrar su nombre. */
+export const skinParts = (skinId: string) => {
+  const [weapon, finish] = skinId.split('-') as [Weapon, Finish];
+  return { weapon, finish };
+};
 
 export const RARITY_COLOR: Record<Rarity, string> = {
   common: '#8ea3c2',
@@ -48,7 +76,7 @@ export const RARITY_COLOR: Record<Rarity, string> = {
   mythic: '#ffd700',
 };
 
-export const skinLook = (skinId: string): SkinLook => SKIN_LOOKS[skinId as SkinId] ?? SKIN_LOOKS['revolver-coffee'];
+export const skinLook = (skinId: string): SkinLook => SKIN_LOOKS[skinId] ?? (SKIN_LOOKS['revolver-coffee'] as SkinLook);
 
 export type WearTier = 'factory' | 'minimal' | 'field' | 'worn' | 'scarred';
 

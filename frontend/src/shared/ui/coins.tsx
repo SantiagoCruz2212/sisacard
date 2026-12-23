@@ -5,7 +5,9 @@ export function Coins({ value }: { value: number }) {
   return (
     <span className="inline-flex items-center gap-1 tabular-nums">
       <CoinsIcon size={15} aria-hidden />
-      {value}
+      <span key={value} className="pop inline-block">
+        {value}
+      </span>
     </span>
   );
 }

@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { CASES, KEY_PRICE, MAX_PRICE, rollSkin } from '../domain/loot.js';
+import { dealEndsAt, dealIndex, discounted, PACK_DAILY_DISCOUNT } from '../domain/deals.js';
+import { CASES, KEY_PRICE, MAX_PRICE, PACKS, packRegularPrice, rollSkin } from '../domain/loot.js';
 import { DomainError, type Player } from '../domain/shared.js';
 import type { LootRepository, TradeAction, TradeDraft } from './loot-ports.js';
 import type { WalletRepository } from './ports.js';
@@ -20,6 +21,14 @@ const caseById = (id: unknown) => {
   return found;
 };
 
+const packOffers = (now: number) => {
+  const featured = dealIndex(now, PACKS.length);
+  return PACKS.map((pack, i) => {
+    const regular = packRegularPrice(pack);
+    return { ...pack, regular, price: i === featured ? discounted(regular, PACK_DAILY_DISCOUNT) : pack.price, featured: i === featured };
+  });
+};
+
 export class LootService {
   constructor(
     private loot: LootRepository,
@@ -33,6 +42,8 @@ export class LootService {
       coins: this.wallet.balance(user.id),
       keyPrice: KEY_PRICE,
       cases: CASES,
+      packs: packOffers(Date.now()),
+      dealEndsAt: dealEndsAt(Date.now()),
       holdings: this.loot.holdings(user.id),
       items: this.loot.items(user.id),
       equippedId: this.loot.equipped()[user.id]?.id ?? null,
@@ -47,7 +58,15 @@ export class LootService {
     const qty = int(body.qty ?? 1, 1, 20, 'Cantidad');
     const lootCase = body.key ? null : caseById(body.caseId);
     const thing = lootCase ? `case:${lootCase.id}` : 'key';
-    if (!this.loot.buySupply(user.id, thing, qty, (lootCase?.price ?? KEY_PRICE) * qty)) throw new DomainError('No tienes suficientes monedas');
+    if (!this.loot.buySupplies(user.id, [[thing, qty]], (lootCase?.price ?? KEY_PRICE) * qty)) throw new DomainError('No tienes suficientes monedas');
+    return this.state(user);
+  }
+
+  buyPack(user: Player, packId: unknown) {
+    const pack = packOffers(Date.now()).find((p) => p.id === packId);
+    if (!pack) throw new DomainError('Ese combo no existe');
+    const supplies: [string, number][] = [...Object.entries(pack.cases).map(([id, n]): [string, number] => [`case:${id}`, n]), ['key', pack.keys]];
+    if (!this.loot.buySupplies(user.id, supplies, pack.price)) throw new DomainError('No tienes suficientes monedas');
     return this.state(user);
   }
 

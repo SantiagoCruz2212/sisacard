@@ -14,7 +14,7 @@ export function MarketTab({ userId, coins }: { userId: string; coins: number }) 
   if (!data?.listings.length) return <p className="text-sm text-muted">{t('loot.emptyMarket')}</p>;
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+    <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
       {data.listings.map((l) => (
         <SkinCard key={l.id} item={l.item}>
           <span className="text-xs text-muted">{l.seller}</span>

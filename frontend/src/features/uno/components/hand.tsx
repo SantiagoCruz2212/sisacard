@@ -24,7 +24,7 @@ export function Hand({ view, sayUno, onToggleUno, onSelect, discardSel = null }:
 
   return (
     <div>
-      <div className="flex min-h-[110px] flex-wrap items-end gap-1.5 pt-3">
+      <div className="deal-row flex min-h-[110px] flex-wrap items-end gap-1.5 pt-3">
         {hidden && view.myHand.map((card) => <CardBack key={card.id} label={t('privacy.hiddenCard')} />)}
         {!hidden &&
           view.myHand.map((card) => {

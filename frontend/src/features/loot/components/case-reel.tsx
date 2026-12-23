@@ -39,7 +39,7 @@ export function CaseReel({ won, onClose }: { won: LootItem; onClose: () => void 
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 p-4">
+    <div className="overlay-in fixed inset-0 z-50 grid place-items-center bg-black/80 p-4">
       <div className="w-full max-w-2xl text-center">
         <div className="relative overflow-hidden rounded-xl border border-line bg-card py-3">
           <div
@@ -61,7 +61,7 @@ export function CaseReel({ won, onClose }: { won: LootItem; onClose: () => void 
           <div className="absolute inset-y-0 left-1/2 w-0.5 bg-primary" />
         </div>
         {done && (
-          <div className="mx-auto mt-4 flex w-56 flex-col gap-2">
+          <div className="prize-in mx-auto mt-4 flex w-56 flex-col gap-2">
             <SkinCard item={won} />
             <Button variant="primary" onClick={onClose}>
               {t('loot.continue')}

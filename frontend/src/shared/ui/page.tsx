@@ -1,7 +1,7 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 
 export function Page({ className = '', ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <main className={`mx-auto max-w-5xl px-4 py-6 ${className}`} {...props} />;
+  return <main className={`enter mx-auto max-w-5xl px-4 py-6 ${className}`} {...props} />;
 }
 
 export function PageHeader({ title, children }: { title: ReactNode; children?: ReactNode }) {

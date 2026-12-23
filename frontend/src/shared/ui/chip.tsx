@@ -11,5 +11,5 @@ interface ChipProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 export function Chip({ variant = 'default', className = '', ...props }: ChipProps) {
-  return <span className={`rounded-full px-3 py-1 text-sm ${variants[variant]} ${className}`} {...props} />;
+  return <span className={`pop rounded-full px-3 py-1 text-sm ${variants[variant]} ${className}`} {...props} />;
 }

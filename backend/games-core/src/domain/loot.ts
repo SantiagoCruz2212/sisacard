@@ -25,32 +25,74 @@ export const MAX_PRICE = 1_000_000;
 
 export const CASES: readonly LootCase[] = [
   { id: 'office', price: 10 },
+  { id: 'neon', price: 15 },
   { id: 'armory', price: 25 },
+  { id: 'royal', price: 40 },
 ];
+
+export interface LootPack {
+  id: string;
+  cases: Record<string, number>;
+  keys: number;
+  /** Precio en combo, más barato que comprar por separado. */
+  price: number;
+}
+
+export const PACKS: readonly LootPack[] = [
+  { id: 'starter', cases: { office: 2 }, keys: 2, price: 45 },
+  { id: 'arsenal', cases: { armory: 3 }, keys: 3, price: 99 },
+  { id: 'tour', cases: { office: 1, neon: 1, armory: 1, royal: 1 }, keys: 4, price: 125 },
+  { id: 'mega', cases: { office: 5, neon: 5 }, keys: 10, price: 230 },
+];
+
+/** Lo que costaría el combo comprando cada cosa suelta. */
+export const packRegularPrice = (pack: LootPack) =>
+  Object.entries(pack.cases).reduce((sum, [id, n]) => sum + (CASES.find((c) => c.id === id)?.price ?? 0) * n, pack.keys * KEY_PRICE);
 
 /** Probabilidad (%) de cada rareza al abrir una caja. */
 export const RARITY_WEIGHTS: Record<Rarity, number> = { common: 60, rare: 25, epic: 10, legendary: 4, mythic: 1 };
 
-const skin = (id: string, rarity: Rarity, caseId: string): Skin => ({ id, rarity, caseId });
+export const WEAPONS = ['revolver', 'knife', 'rifle', 'axe', 'katana', 'blaster', 'hammer', 'bat'] as const;
 
-export const SKINS: readonly Skin[] = [
-  skin('revolver-coffee', 'common', 'office'),
-  skin('revolver-paper', 'common', 'office'),
-  skin('knife-stapler', 'common', 'office'),
-  skin('revolver-monday', 'rare', 'office'),
-  skin('knife-postit', 'rare', 'office'),
-  skin('revolver-neon', 'epic', 'office'),
-  skin('knife-tiger', 'legendary', 'office'),
-  skin('knife-galaxy', 'mythic', 'office'),
-  skin('revolver-sand', 'common', 'armory'),
-  skin('knife-steel', 'common', 'armory'),
-  skin('revolver-forest', 'rare', 'armory'),
-  skin('knife-ocean', 'rare', 'armory'),
-  skin('revolver-lava', 'epic', 'armory'),
-  skin('knife-violet', 'epic', 'armory'),
-  skin('revolver-gold', 'legendary', 'armory'),
-  skin('knife-ruby', 'mythic', 'armory'),
+const FINISHES: [string, Rarity, string][] = [
+  ['coffee', 'common', 'office'],
+  ['paper', 'common', 'office'],
+  ['stapler', 'common', 'office'],
+  ['monday', 'rare', 'office'],
+  ['postit', 'rare', 'office'],
+  ['neon', 'epic', 'office'],
+  ['tiger', 'legendary', 'office'],
+  ['galaxy', 'mythic', 'office'],
+  ['sand', 'common', 'armory'],
+  ['steel', 'common', 'armory'],
+  ['forest', 'rare', 'armory'],
+  ['ocean', 'rare', 'armory'],
+  ['lava', 'epic', 'armory'],
+  ['violet', 'epic', 'armory'],
+  ['gold', 'legendary', 'armory'],
+  ['ruby', 'mythic', 'armory'],
+  ['bubblegum', 'common', 'neon'],
+  ['marble', 'common', 'neon'],
+  ['toxic', 'rare', 'neon'],
+  ['sunset', 'rare', 'neon'],
+  ['circuit', 'epic', 'neon'],
+  ['emerald', 'epic', 'neon'],
+  ['rainbow', 'legendary', 'neon'],
+  ['phantom', 'mythic', 'neon'],
+  ['ice', 'common', 'royal'],
+  ['carbon', 'common', 'royal'],
+  ['copper', 'common', 'royal'],
+  ['midnight', 'rare', 'royal'],
+  ['zebra', 'rare', 'royal'],
+  ['confetti', 'epic', 'royal'],
+  ['dragon', 'legendary', 'royal'],
+  ['sakura', 'mythic', 'royal'],
 ];
+
+/** Cada acabado existe en cada arma. */
+export const SKINS: readonly Skin[] = FINISHES.flatMap(([finish, rarity, caseId]) =>
+  WEAPONS.map((weapon) => ({ id: `${weapon}-${finish}`, rarity, caseId })),
+);
 
 /** Elige la rareza según los pesos y luego una skin de esa rareza. */
 export function rollSkin(caseId: string, random: () => number = Math.random): Skin {

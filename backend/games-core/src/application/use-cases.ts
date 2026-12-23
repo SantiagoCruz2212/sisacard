@@ -1,10 +1,11 @@
+import { COMBO_DISCOUNT, DAILY_DISCOUNT, dealEndsAt, dealIndex, discounted } from '../domain/deals.js';
 import { randomBytes } from 'node:crypto';
 import type { GameAction } from '../domain/game.js';
 import { GAMES, isGameId } from '../domain/games.js';
 import { Room } from '../domain/room.js';
 import { createChatMessage, DomainError, type Player, type Scheduler } from '../domain/shared.js';
 import { parseAvatar } from '../domain/avatar.js';
-import { findItem, premiumItemsIn, SHOP_ITEMS } from '../domain/shop.js';
+import { COMBOS, findItem, premiumItemsIn, SHOP_ITEMS } from '../domain/shop.js';
 import { levelOf, PASS_ID, PASS_PRICE, PASS_TIERS, passItemId, unlockedPassItems, XP_PER_LEVEL } from '../domain/battle-pass.js';
 import type {
   AvatarDirectory,
@@ -271,7 +272,17 @@ function usableItems(wallet: WalletRepository, userId: string) {
   return [...bought, ...unlockedPassItems(bought.includes(PASS_ID), wallet.xp(userId))];
 }
 
-export function shopView(wallet: WalletRepository, userId: string) {
+/** Precio de cada combo para este jugador: solo paga lo que le falta. */
+function comboOffers(owned: string[], now: number) {
+  const featured = dealIndex(now, COMBOS.length);
+  return COMBOS.map((combo, i) => {
+    const missing = combo.items.filter((id) => !owned.includes(id));
+    const regular = missing.reduce((sum, id) => sum + (findItem(id)?.price ?? 0), 0);
+    return { id: combo.id, items: combo.items, missing, regular, price: discounted(regular, i === featured ? DAILY_DISCOUNT : COMBO_DISCOUNT), featured: i === featured };
+  });
+}
+
+export function shopView(wallet: WalletRepository, userId: string, now = Date.now()) {
   const bought = wallet.owned(userId);
   const xp = wallet.xp(userId);
   const level = levelOf(xp);
@@ -280,6 +291,8 @@ export function shopView(wallet: WalletRepository, userId: string) {
     coins: wallet.balance(userId),
     owned: usableItems(wallet, userId),
     items: SHOP_ITEMS,
+    combos: comboOffers(usableItems(wallet, userId), now),
+    dealEndsAt: dealEndsAt(now),
     xp,
     level,
     xpPerLevel: XP_PER_LEVEL,
@@ -307,6 +320,18 @@ export class BuyItem {
     if (!item) throw new DomainError('Objeto desconocido');
     if (usableItems(this.wallet, userId).includes(item.id)) throw new DomainError('Ya tienes ese objeto');
     if (!this.wallet.purchase(userId, item.id, item.price)) throw new DomainError('No te alcanzan las monedas');
+    return shopView(this.wallet, userId);
+  }
+}
+
+export class BuyCombo {
+  constructor(private wallet: WalletRepository) {}
+
+  execute(userId: string, comboId: unknown) {
+    const offer = comboOffers(usableItems(this.wallet, userId), Date.now()).find((c) => c.id === comboId);
+    if (!offer) throw new DomainError('Combo desconocido');
+    if (!offer.missing.length) throw new DomainError('Ya tienes todo este combo');
+    if (!this.wallet.purchaseMany(userId, offer.missing, offer.price)) throw new DomainError('No te alcanzan las monedas');
     return shopView(this.wallet, userId);
   }
 }

@@ -30,6 +30,7 @@ export function LootView() {
             </Button>
           ))}
         </div>
+        <div key={tab} className="enter">
         {!state ? (
           <p className="text-sm text-muted">{t('common.loading')}</p>
         ) : tab === 'cases' ? (
@@ -41,6 +42,7 @@ export function LootView() {
         ) : (
           <TradesTab state={state} userId={userId} />
         )}
+        </div>
       </div>
     </Page>
   );
