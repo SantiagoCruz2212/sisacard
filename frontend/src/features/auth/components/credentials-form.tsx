@@ -6,6 +6,7 @@ import type { Credentials } from '@/features/auth/models/auth-schemas';
 import { Button } from '@/shared/ui/button';
 import { Card } from '@/shared/ui/card';
 import { Input } from '@/shared/ui/input';
+import { Logo } from '@/shared/ui/logo';
 
 interface CredentialsFormProps {
   form: UseFormReturn<Credentials>;
@@ -36,8 +37,11 @@ export function CredentialsForm({
     <div className="grid min-h-screen place-items-center p-4">
       <Card className="w-full max-w-[340px]">
         <form onSubmit={onSubmit} noValidate>
-          <h1 className="mb-1 text-2xl font-semibold">{t('common.appName')}</h1>
-          <p className="mb-4 text-sm text-muted">{subtitle}</p>
+          <div className="mb-2 flex justify-center">
+            <Logo size={76} />
+          </div>
+          <h1 className="mb-1 text-center text-2xl font-semibold">{t('common.appName')}</h1>
+          <p className="mb-4 text-center text-sm text-muted">{subtitle}</p>
           <Input
             label={t('auth.username')}
             maxLength={16}

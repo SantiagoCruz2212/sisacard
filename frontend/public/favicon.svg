@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SisaCard: dos cartas en abanico y una zorra low-poly -->
+  <polygon points="16,0 48,0 64,16 64,48 48,64 16,64 0,48 0,16" fill="#146c48"/>
+  <polygon points="16,0 48,0 64,16 0,48 0,16" fill="#19805a"/>
+  <!-- carta de atrás -->
+  <g transform="rotate(-14 32 34)">
+    <polygon points="14,12 38,12 41,15 41,51 38,54 14,54 11,51 11,15" fill="#9fd8bd"/>
+  </g>
+  <!-- carta de delante -->
+  <g transform="rotate(8 34 33)">
+    <polygon points="22,9 46,9 49,12 49,52 46,55 22,55 19,52 19,12" fill="#fbf7ef"/>
+    <polygon points="49,12 49,52 46,55 40,55" fill="#ece3d2"/>
+    <!-- zorra -->
+    <polygon points="22,18 30,27 38,27 46,18 45,35 34,48 23,35" fill="#f26b12"/>
+    <polygon points="34,27 38,27 46,18 45,35 34,48" fill="#d9540a"/>
+    <polygon points="24,22 28,27 25,30" fill="#5b2306"/>
+    <polygon points="44,22 40,27 43,30" fill="#5b2306"/>
+    <polygon points="23,35 31,37 34,48" fill="#fff3e0"/>
+    <polygon points="45,35 37,37 34,48" fill="#f4e2c8"/>
+    <polygon points="27,33 31,32 30,35" fill="#2a1206"/>
+    <polygon points="41,33 37,32 38,35" fill="#2a1206"/>
+    <polygon points="31,44 37,44 34,48" fill="#2a1206"/>
+  </g>
+</svg>

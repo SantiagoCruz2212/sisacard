@@ -4,6 +4,7 @@ import { Link, NavLink } from 'react-router-dom';
 import { useSession } from '@/shared/hooks/use-session';
 import { useShopState } from '@/shared/hooks/use-shop-state';
 import { Coins } from '@/shared/ui/coins';
+import { Logo } from '@/shared/ui/logo';
 
 /** Barra de navegación de la app (fuera de las salas). En pantallas chicas quedan solo los íconos. */
 export function AppHeader() {
@@ -22,7 +23,8 @@ export function AppHeader() {
   return (
     <header className="border-b border-line bg-card">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2">
-        <Link to="/" className="mr-2 font-semibold tracking-tight">
+        <Link to="/" className="mr-2 flex items-center gap-2 font-semibold tracking-tight">
+          <Logo />
           {t('common.appName')}
         </Link>
         <nav className="order-last flex w-full justify-between gap-1 md:order-none md:w-auto md:justify-start">
