@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { dealEndsAt, dealIndex, discounted, PACK_DAILY_DISCOUNT } from '../domain/deals.js';
-import { CASES, KEY_PRICE, MAX_PRICE, PACKS, packRegularPrice, rollSkin } from '../domain/loot.js';
+import { CASES, KEY_PRICE, KIT_SUPPLIES, MAX_PRICE, PACKS, packRegularPrice, rollKitSkin, rollSkin } from '../domain/loot.js';
 import { DomainError, type Player } from '../domain/shared.js';
 import type { LootRepository, TradeAction, TradeDraft } from './loot-ports.js';
 import type { WalletRepository } from './ports.js';
@@ -45,6 +45,7 @@ export class LootService {
       packs: packOffers(Date.now()),
       dealEndsAt: dealEndsAt(Date.now()),
       holdings: this.loot.holdings(user.id),
+      kitClaimed: this.loot.kitClaimed(user.id),
       items: this.loot.items(user.id),
       equippedId: this.loot.equipped()[user.id]?.id ?? null,
     };
@@ -79,6 +80,17 @@ export class LootService {
       seed: Math.floor(this.random() * 1_000_000),
     };
     if (!this.loot.openCase(user.id, lootCase.id, item)) throw new DomainError('Necesitas una caja y una llave');
+    return { item, state: this.state(user) };
+  }
+
+  claimKit(user: Player) {
+    const item = {
+      id: randomUUID(),
+      skinId: rollKitSkin(this.random).id,
+      wear: Math.round(this.random() * 10000) / 10000,
+      seed: Math.floor(this.random() * 1_000_000),
+    };
+    if (!this.loot.claimKit(user.id, item, KIT_SUPPLIES)) throw new DomainError('Ya reclamaste tu kit inicial');
     return { item, state: this.state(user) };
   }
 

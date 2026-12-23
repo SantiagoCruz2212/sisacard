@@ -16,8 +16,22 @@ export function CasesTab({ state }: { state: LootState }) {
   const pack = useLootAction(lootApi.buyPack);
   const open = useLootAction(async (caseId: string) => setWon((await lootApi.open(caseId)).item));
 
+  const kit = useLootAction(async () => setWon((await lootApi.claimKit()).item));
+
   return (
     <div>
+      {/* kit inicial: gratis y una sola vez */}
+      <div className="lift mb-5 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-card p-4">
+        <CaseArt id="rookie" size={150} />
+        <div className="min-w-48 flex-1">
+          <b className="text-lg">{t('kit.name')}</b>
+          <p className="text-sm text-muted">{t('kit.description')}</p>
+          {kit.error && <p className="text-sm text-bad">{kit.error.message}</p>}
+        </div>
+        <Button variant="primary" disabled={state.kitClaimed || kit.isPending || Boolean(won)} onClick={() => kit.mutate()}>
+          {t(state.kitClaimed ? 'kit.claimed' : 'kit.claim')}
+        </Button>
+      </div>
       <h3 className="mb-2 text-base font-semibold">{t('deals.combos')}</h3>
       <div className="stagger mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[...state.packs]

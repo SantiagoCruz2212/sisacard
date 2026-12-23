@@ -543,4 +543,5 @@ export const en: typeof es = {
     resuming: 'Resuming a game with: {{names}}',
     away: 'away',
   },
+  kit: { name: 'Malparido Inicial', description: 'Your starter kit, free and only once: a basic skin plus an Office case with its key.', claim: 'Claim for free', claimed: 'Already claimed' },
 };

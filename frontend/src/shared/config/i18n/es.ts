@@ -541,4 +541,5 @@ export const es = {
     resuming: 'Retomando partida de: {{names}}',
     away: 'ausente',
   },
+  kit: { name: 'Malparido Inicial', description: 'Tu kit de arranque, gratis y una sola vez: una skin sencilla y de regalo una caja Oficina con su llave.', claim: 'Reclamar gratis', claimed: 'Ya la reclamaste' },
 };

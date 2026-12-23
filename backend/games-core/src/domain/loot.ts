@@ -30,6 +30,20 @@ export const CASES: readonly LootCase[] = [
   { id: 'royal', price: 40 },
 ];
 
+/**
+ * Kit inicial "Malparido Inicial": gratis y una sola vez por cuenta. Da una skin sencilla
+ * (común o rara) y, de regalo, una caja Oficina con su llave.
+ */
+export const KIT_SUPPLIES: [string, number][] = [
+  ['case:office', 1],
+  ['key', 1],
+];
+
+export function rollKitSkin(random: () => number = Math.random): Skin {
+  const pool = SKINS.filter((s) => s.rarity === (random() < 0.8 ? 'common' : 'rare'));
+  return pool[Math.floor(random() * pool.length)] as Skin;
+}
+
 export interface LootPack {
   id: string;
   cases: Record<string, number>;

@@ -64,6 +64,7 @@ export function createHttpApp({ getStats, getLeaderboard, getAvatar, updateAvata
   app.post('/loot/buy', authed((req) => loot.buy(player(req), req.body ?? {})));
   app.post('/loot/pack', authed((req) => loot.buyPack(player(req), req.body?.packId)));
   app.post('/loot/open', authed((req) => loot.open(player(req), req.body?.caseId)));
+  app.post('/loot/kit', authed((req) => loot.claimKit(player(req))));
   app.post('/loot/equip', authed((req) => loot.equip(player(req), req.body?.itemId ?? null)));
   app.get('/market', authed(() => loot.market()));
   app.post('/market/sell', authed((req) => loot.sell(player(req), req.body?.itemId, req.body?.price)));

@@ -31,6 +31,17 @@ describe('cajas y mercado', () => {
     expect(SKINS.every((s) => rollSkin(s.caseId, Math.random).caseId === s.caseId)).toBe(true);
   });
 
+  it('el kit inicial es gratis y solo se entrega una vez por cuenta', () => {
+    const { service, wallet } = setup();
+    const first = service.claimKit(ana);
+    expect(first.state.kitClaimed).toBe(true);
+    expect(first.state.items).toHaveLength(1);
+    expect(first.state.holdings).toEqual({ keys: 1, cases: { office: 1 } });
+    expect(() => service.claimKit(ana)).toThrow('Ya reclamaste');
+    expect(service.state(ana).items).toHaveLength(1);
+    expect(wallet.balance('a')).toBe(200);
+  });
+
   it('abrir gasta caja y llave; sin ellas no se abre ni se cobra', () => {
     const { service, wallet, openOne } = setup();
     openOne(ana);

@@ -37,6 +37,7 @@ export class SqliteLootRepository implements LootRepository {
       CREATE TABLE IF NOT EXISTS loot_players (user_id TEXT PRIMARY KEY, username TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS loot_supplies (user_id TEXT NOT NULL, thing TEXT NOT NULL, qty INTEGER NOT NULL, PRIMARY KEY (user_id, thing));
       CREATE TABLE IF NOT EXISTS loot_items (id TEXT PRIMARY KEY, owner_id TEXT NOT NULL, skin_id TEXT NOT NULL, wear REAL NOT NULL, seed INTEGER NOT NULL, created_at TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS loot_kits (user_id TEXT PRIMARY KEY, claimed_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS loot_equipped (user_id TEXT PRIMARY KEY, item_id TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS loot_listings (id TEXT PRIMARY KEY, item_id TEXT NOT NULL UNIQUE, seller_id TEXT NOT NULL, price INTEGER NOT NULL, created_at TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS loot_trades (id TEXT PRIMARY KEY, from_id TEXT NOT NULL, to_id TEXT NOT NULL, give_items TEXT NOT NULL, get_items TEXT NOT NULL, give_coins INTEGER NOT NULL, get_coins INTEGER NOT NULL, status TEXT NOT NULL, created_at TEXT NOT NULL);
@@ -109,8 +110,35 @@ export class SqliteLootRepository implements LootRepository {
     return this.atomic(
       () => {
         if (!this.pay(userId, cost)) return false;
-        const add = this.db.prepare('INSERT INTO loot_supplies (user_id, thing, qty) VALUES (?, ?, ?) ON CONFLICT(user_id, thing) DO UPDATE SET qty = qty + excluded.qty');
-        for (const [thing, qty] of supplies) add.run(userId, thing, qty);
+        this.addSupplies(userId, supplies);
+        return true;
+      },
+      (done) => done,
+    );
+  }
+
+  private addItem(userId: string, item: LootItem) {
+    this.db
+      .prepare('INSERT INTO loot_items (id, owner_id, skin_id, wear, seed, created_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(item.id, userId, item.skinId, item.wear, item.seed, new Date().toISOString());
+  }
+
+  private addSupplies(userId: string, supplies: [string, number][]) {
+    const add = this.db.prepare('INSERT INTO loot_supplies (user_id, thing, qty) VALUES (?, ?, ?) ON CONFLICT(user_id, thing) DO UPDATE SET qty = qty + excluded.qty');
+    for (const [thing, qty] of supplies) add.run(userId, thing, qty);
+  }
+
+  kitClaimed(userId: string) {
+    return Boolean(this.db.prepare('SELECT 1 FROM loot_kits WHERE user_id = ?').get(userId));
+  }
+
+  claimKit(userId: string, item: LootItem, supplies: [string, number][]) {
+    return this.atomic(
+      () => {
+        const claim = this.db.prepare('INSERT OR IGNORE INTO loot_kits (user_id, claimed_at) VALUES (?, ?)').run(userId, new Date().toISOString());
+        if (!Number(claim.changes)) return false;
+        this.addItem(userId, item);
+        this.addSupplies(userId, supplies);
         return true;
       },
       (done) => done,
@@ -121,9 +149,7 @@ export class SqliteLootRepository implements LootRepository {
     return this.atomic(
       () => {
         if (!this.consume(userId, `case:${caseId}`) || !this.consume(userId, 'key')) return false;
-        this.db
-          .prepare('INSERT INTO loot_items (id, owner_id, skin_id, wear, seed, created_at) VALUES (?, ?, ?, ?, ?, ?)')
-          .run(item.id, userId, item.skinId, item.wear, item.seed, new Date().toISOString());
+        this.addItem(userId, item);
         return true;
       },
       (done) => done,

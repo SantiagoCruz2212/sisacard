@@ -43,6 +43,9 @@ export interface LootRepository {
   holdings(userId: string): { keys: number; cases: Record<string, number> };
   /** Compra cajas y llaves de una vez: [cosa, cantidad]. */
   buySupplies(userId: string, supplies: [string, number][], cost: number): boolean;
+  kitClaimed(userId: string): boolean;
+  /** Entrega el kit inicial; false si esa cuenta ya lo reclamó. */
+  claimKit(userId: string, item: LootItem, supplies: [string, number][]): boolean;
   openCase(userId: string, caseId: string, item: LootItem): boolean;
   items(userId: string): OwnedItem[];
   equip(userId: string, itemId: string | null): boolean;

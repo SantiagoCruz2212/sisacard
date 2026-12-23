@@ -11,11 +11,61 @@ interface Theme {
   emblem: ReactNode;
   /** Adorno que sobresale por arriba. */
   topper: ReactNode;
+  /** Algo que queda echado encima de la caja, tapando el borde. */
+  over?: ReactNode;
 }
 
 const P = ({ p, c }: { p: string; c: string }) => <polygon points={p} fill={c} />;
 
 const THEMES: Record<string, Theme> = {
+  // Kit inicial: cartón viejo remendado y un oso de peluche tirado, abandonado.
+  rookie: {
+    top: '#a89a86',
+    left: '#8d7f6c',
+    right: '#6f6354',
+    edge: '#4f453a',
+    trim: '#b9ab92',
+    emblem: (
+      <>
+        <P p="6,6 22,4 24,18 8,20" c="#c9bda4" />
+        <P p="9,8 11,8 20,16 18,16" c="#4f453a" />
+        <P p="18,8 20,8 12,16 10,16" c="#4f453a" />
+        <P p="27,22 39,20 41,31 29,33" c="#7b6e5c" />
+        <P p="38,4 41,4 36,13 39,13 33,24 35,15 32,15" c="#4f453a" />
+      </>
+    ),
+    topper: null,
+    over: (
+      <>
+        {/* cuerpo desparramado */}
+        <P p="46,30 66,24 84,32 88,46 74,56 54,52 44,42" c="#a86f3f" />
+        <P p="66,24 84,32 88,46 74,56 70,40" c="#8d5a30" />
+        <P p="56,36 68,34 74,44 64,50 54,45" c="#d9b185" />
+        <P p="66,40 71,39 72,44 67,45" c="#c0564b" />
+        {/* patas: una estirada y otra colgando por delante */}
+        <P p="82,34 100,34 106,42 98,48 84,44" c="#a86f3f" />
+        <P p="100,34 106,42 98,48 97,40" c="#d9b185" />
+        <P p="66,50 80,52 82,72 76,80 68,76 70,62" c="#96622f" />
+        <P p="70,72 80,70 82,77 74,82 68,77" c="#d9b185" />
+        {/* brazo caído */}
+        <P p="44,42 54,46 46,64 38,68 34,62 40,54" c="#a86f3f" />
+        {/* cabeza ladeada */}
+        <P p="18,26 30,16 46,20 50,34 42,46 26,46 16,38" c="#b87c49" />
+        <P p="30,16 46,20 50,34 42,46 36,30" c="#a86f3f" />
+        <P p="18,26 12,16 22,12 28,18" c="#a86f3f" />
+        <P p="17,22 15,17 21,15 24,19" c="#d9b185" />
+        <P p="40,18 46,10 54,16 49,24" c="#8d5a30" />
+        <P p="21,34 30,30 38,36 33,44 24,43" c="#d9b185" />
+        <P p="24,34 30,32 29,37" c="#2a1206" />
+        {/* un ojo cosido en X y el otro un botón */}
+        <P p="22,24 24,23 29,29 27,30" c="#2a1206" />
+        <P p="28,23 29,25 23,30 22,28" c="#2a1206" />
+        <P p="37,25 41,24 43,28 39,30" c="#1b1b20" />
+        {/* relleno saliéndose */}
+        <P p="76,50 80,46 85,49 86,55 80,56" c="#f4f5f7" />
+      </>
+    ),
+  },
   // Cartón de oficina: monitor al frente; lápiz, papeles y taza asomando.
   office: {
     top: '#d9ab6c',
@@ -153,6 +203,7 @@ export function CaseArt({ id, size = 120, className = '' }: { id: string; size?:
         <polygon points="60,66 105,48 105,84 60,102" />
         <polyline points="15,48 60,30 105,48" />
       </g>
+      {theme.over}
     </svg>
   );
 }
